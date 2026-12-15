@@ -10,7 +10,6 @@ Previous stable release: v2.2.1.
 | `@credebl/ssi-mobile-core` | 2.3.0 |
 | `@credebl/ssi-mobile-didcomm` | 2.3.0 |
 | `@credebl/ssi-mobile-openid4vc` | 2.3.0 |
-| `@credebl/digilocker-mobile` | 1.1.1 (patch: package imports and README fixes only) |
 | Credo stack | 0.7.4 |
 | `@owf/mdoc` | 0.8.3 |
 | `@openwallet-foundation/askar-react-native` | 0.6.0 |
@@ -83,7 +82,7 @@ Patches live in `patches/` and are registered under `patchedDependencies` in `pn
 
 - `pnpm install` completes with the committed lockfile.
 - `pnpm types:check` passes on a clean tree.
-- `pnpm build` succeeds for core, didcomm, openid4vc, and digilocker.
+- `pnpm build` succeeds for core, didcomm, and openid4vc.
 - `pnpm test` passes, including new coverage for `ldp_vc` placeholders, W3C claim-format selection, and OID4VCI notifications (accepted, failure, deleted, skipped, issuer errors, timeout, ordering).
 - `pnpm style:check` passes (existing suppressions remain warnings only).
 
