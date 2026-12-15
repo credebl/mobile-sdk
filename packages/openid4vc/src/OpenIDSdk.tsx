@@ -22,7 +22,6 @@ import {
 } from '@credo-ts/core'
 import {
   getOfferedCredentials,
-  getScopesFromCredentialConfigurationsSupported,
   type OpenId4VciCredentialConfigurationSupportedWithFormats,
   OpenId4VciCredentialResponse,
   OpenId4VciMetadata,
@@ -35,6 +34,7 @@ import {
 import { DeviceRequest, type DocRequest, type IssuerSigned, type IssuerSignedItem } from '@owf/mdoc'
 import type { PropsWithChildren } from 'react'
 import { Platform } from 'react-native'
+import { getScopesForCredentialConfigurationIds } from './authorization'
 import {
   assertOfferAcceptsHolderDid,
   assertW3cCredentialsBoundToHolderDid,
@@ -48,6 +48,7 @@ import {
   mapMdocAttributesToClaimDisplay,
   mapSdJwtAttributesToClaimDisplay,
 } from './dcapi/mapAttributes'
+import { type DecodedMdocCredential, decodeMdocCredential, decodeSdJwt } from './decode'
 import {
   type FormattedSubmission,
   type FormattedSubmissionEntry,
@@ -56,6 +57,7 @@ import {
   getCredentialForDisplay,
   getSelectedCredentialsForRequest,
 } from './display'
+import { readableHolderError, withReadableErrors } from './holderErrors'
 import { extractOpenId4VcCredentialMetadata, setOpenId4VcCredentialMetadata } from './metadata'
 import {
   type CredentialNotificationEvent,
@@ -73,6 +75,7 @@ import {
   formatDifPexCredentialsForRequest,
   type GetCredentialsForProofRequestOptions,
 } from './resolverProof'
+import { type StatusCheckCredential, verifyCredentialStatus, verifyCredentialStatuses } from './status'
 import {
   applySelectedCredentialFilter,
   ensureSingleCredentialRequest,
@@ -176,16 +179,49 @@ export class OpenID4VCSDK implements MobileSDKModule {
     )
   }
 
+  /**
+   * Decode a compact SD-JWT VC without storing or verifying it. Use the SDK's proof and display helpers on the
+   * decoded credential, or store it with `storeOpenIdCredential`.
+   */
+  public decodeSdJwt({ jwt }: { jwt: string }) {
+    return decodeSdJwt(this.assertAndGetAgent(), jwt)
+  }
+
+  /**
+   * Decode a base64url-encoded ISO mdoc without storing or verifying it. Returns the namespaces, doc type,
+   * validity dates and issuer certificate chain.
+   */
+  public decodeMdocCredential({ base64Url }: { base64Url: string }): DecodedMdocCredential {
+    return decodeMdocCredential(base64Url)
+  }
+
+  /**
+   * Read the revocation/suspension status of a stored SD-JWT VC or a compact SD-JWT VC.
+   *
+   * The status list is fetched with the agent's configured fetch. The result is fail-closed: a fetch or parse problem
+   * returns `verified: false` with the reason in `error`.
+   */
+  public async verifyCredentialStatus({ credential }: { credential: StatusCheckCredential }) {
+    return verifyCredentialStatus(this.assertAndGetAgent(), { credential })
+  }
+
+  /** Read the status of several SD-JWT VCs sequentially, returning one result per credential in input order. */
+  public async verifyCredentialStatuses({ credentials }: { credentials: StatusCheckCredential[] }) {
+    return verifyCredentialStatuses(this.assertAndGetAgent(), { credentials })
+  }
+
   public async resolveOpenId4VciOffer({
     offer,
     authorization,
     customHeaders,
     fetchAuthorization = true,
+    credentialConfigurationIdsToRequest,
   }: {
     offer: { uri: string }
     authorization?: { clientId: string; redirectUri: string }
     customHeaders?: Record<string, unknown>
     fetchAuthorization?: boolean
+    credentialConfigurationIdsToRequest?: string[]
   }) {
     const agent = this.assertAndGetAgent()
 
@@ -193,7 +229,9 @@ export class OpenID4VCSDK implements MobileSDKModule {
       uri: offer.uri,
     })
 
-    const resolvedCredentialOffer = await agent.modules.openid4vc.holder.resolveCredentialOffer(offer.uri)
+    const resolvedCredentialOffer = await withReadableErrors(() =>
+      agent.modules.openid4vc.holder.resolveCredentialOffer(offer.uri)
+    )
     let resolvedAuthorizationRequest: OpenId4VciResolvedAuthorizationRequest | undefined
 
     // NOTE: we always assume scopes are used at the moment
@@ -205,20 +243,16 @@ export class OpenID4VCSDK implements MobileSDKModule {
         )
       }
 
-      // TODO: authorization should only be initiated after we know which credentials we're going to request
       if (authorization) {
-        resolvedAuthorizationRequest = await agent.modules.openid4vc.holder.resolveOpenId4VciAuthorizationRequest(
-          resolvedCredentialOffer,
-          {
+        resolvedAuthorizationRequest = await withReadableErrors(async () =>
+          agent.modules.openid4vc.holder.resolveOpenId4VciAuthorizationRequest(resolvedCredentialOffer, {
             redirectUri: authorization.redirectUri,
             clientId: authorization.clientId,
-            scope: getScopesFromCredentialConfigurationsSupported(
-              resolvedCredentialOffer.offeredCredentialConfigurations
-            ),
+            scope: getScopesForCredentialConfigurationIds(resolvedCredentialOffer, credentialConfigurationIdsToRequest),
             // Added in patch but not in types
             // @ts-expect-error
             customHeaders,
-          }
+          })
         )
       }
     }
@@ -237,10 +271,12 @@ export class OpenID4VCSDK implements MobileSDKModule {
     txCode?: string
   }) {
     const agent = this.assertAndGetAgent()
-    return await agent.modules.openid4vc.holder.requestToken({
-      resolvedCredentialOffer,
-      txCode,
-    })
+    return await withReadableErrors(() =>
+      agent.modules.openid4vc.holder.requestToken({
+        resolvedCredentialOffer,
+        txCode,
+      })
+    )
   }
 
   async parseCredentialResponses(
@@ -325,10 +361,14 @@ export class OpenID4VCSDK implements MobileSDKModule {
     const credentialConfigurationIds = Object.keys(offeredCredentialsToRequest)
 
     if (holderDidUrl) {
-      await assertOfferAcceptsHolderDid(agent.context, resolvedCredentialOffer, credentialConfigurationIds, {
-        holderDidUrl,
-        bindingPolicy,
-      })
+      try {
+        await assertOfferAcceptsHolderDid(agent.context, resolvedCredentialOffer, credentialConfigurationIds, {
+          holderDidUrl,
+          bindingPolicy,
+        })
+      } catch (error) {
+        throw readableHolderError(error) ?? error
+      }
     }
 
     try {
@@ -383,7 +423,7 @@ export class OpenID4VCSDK implements MobileSDKModule {
       // TODO: if one biometric operation fails it will fail the whole credential receiving. We should have more control so we
       // can retry e.g. the second credential
       // Handle biometric authentication errors
-      throw BiometricAuthenticationError.tryParseFromError(error) ?? error
+      throw BiometricAuthenticationError.tryParseFromError(error) ?? readableHolderError(error) ?? error
     }
   }
 
@@ -490,13 +530,15 @@ export class OpenID4VCSDK implements MobileSDKModule {
     redirectUri?: string
   }) {
     const agent = this.assertAndGetAgent()
-    const response = await agent.modules.openid4vc.holder.requestToken({
-      resolvedCredentialOffer,
-      code: authorizationCode,
-      codeVerifier,
-      redirectUri,
-      clientId,
-    })
+    const response = await withReadableErrors(() =>
+      agent.modules.openid4vc.holder.requestToken({
+        resolvedCredentialOffer,
+        code: authorizationCode,
+        codeVerifier,
+        redirectUri,
+        clientId,
+      })
+    )
     return response
   }
 

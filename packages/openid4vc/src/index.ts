@@ -7,13 +7,21 @@ import {
   OpenId4VciTxCode,
 } from '@credo-ts/openid4vc'
 
+export * from './authorization'
 export {
+  assertOfferAcceptsHolderDid,
+  assertW3cCredentialsBoundToHolderDid,
   type CredentialBindingPolicy,
+  type CredentialBindingResolverOptions,
+  getCredentialBindingResolver,
   HolderBindingMismatchError,
   HolderBindingNotSupportedError,
 } from './credentialBindingResolver'
 export * from './dcapi'
+export * from './decode'
 export * from './display'
+export * from './holderErrors'
+export * from './metadata'
 export {
   type CredentialNotificationEvent,
   type CredentialNotificationResult,
@@ -23,7 +31,9 @@ export {
 } from './notifications'
 export * from './OpenIDSdk'
 export * from './providers'
+export * from './status'
 export * from './utils'
+export * from './utils/error'
 export {
   GenericRecord,
   MdocRecord,
