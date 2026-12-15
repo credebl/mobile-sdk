@@ -1,6 +1,6 @@
 # CREDEBL Mobile SDK
 
-A React Native SDK for adding **Self-Sovereign Identity (SSI)** capabilities to your app — letting users hold, present, and exchange verifiable digital credentials without relying on a central authority.
+The CREDEBL Mobile SDK is a React Native SDK for adding **Self-Sovereign Identity (SSI)** capabilities to your app — letting users hold, present, and exchange verifiable digital credentials without relying on a central authority.
 
 > **What is SSI?** Think of it like a digital wallet for verified documents. Instead of a company storing your data on a server, you hold your own credentials (e.g. a government-issued ID or a university diploma) on your phone and share only what's needed — with no middleman.
 
