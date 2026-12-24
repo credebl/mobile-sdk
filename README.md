@@ -19,15 +19,38 @@ The CREDEBL Mobile SDK is a React Native SDK for adding **Self-Sovereign Identit
 
 ## Prerequisites
 
-### Supported React Native versions
+### Compatibility
 
-| Packages | React Native | Limited by |
-|---|---|---|
-| `ssi-mobile-core`, `ssi-mobile-openid4vc` | >= 0.76 and < 0.87 | `askar-react-native` 0.6 does not compile on iOS with 0.87 |
-| `ssi-mobile-didcomm` | >= 0.76 and < 0.84 | `indy-vdr-react-native` 0.3.0 does not load on iOS with 0.84, which removes the legacy bridge |
+Use the same version of all `@credebl/ssi-mobile-*` packages, with the native bindings of its row. Newer bindings are not
+compatible with the Credo version of the SDK.
 
-Checked on an iOS simulator, by receiving and presenting credentials over OpenID4VC: 0.81.6 (Expo 54), 0.83.10 (Expo 55)
-and 0.86.3 (Expo 57). The native bindings of DIDComm were loaded with 0.83.10.
+| SDK | Credo | `askar-react-native` | `anoncreds-react-native` ¹ | `indy-vdr-react-native` ¹ | React Native (iOS) | React Native with DIDComm (iOS) |
+|---|---|---|---|---|---|---|
+| Next release | 0.7.4 | 0.6.1 | 0.4.1 | 0.3.0 | >= 0.76, < 0.87 | >= 0.76, < 0.84 |
+| 2.3.0 | 0.7.4 | 0.6.0 | 0.4.0 | 0.3.0 | >= 0.76, < 0.84 | >= 0.76, < 0.84 |
+| 2.2.0, 2.2.1 | 0.7.0 | 0.6.0 | 0.4.0 | 0.3.0 | >= 0.76, < 0.84 | >= 0.76, < 0.84 |
+| 2.1.0 to 2.1.2 | 0.6.2 | 0.4.3 | 0.3.4 | 0.2.3 | >= 0.76, < 0.84 | >= 0.76, < 0.84 |
+
+¹ Only for `ssi-mobile-didcomm`.
+
+SDK 2.3.0 is aligned with CREDEBL Platform 2.3.0 and agent-controller 2.3.3 (minimum 2.3.0).
+
+The upper limits come from the native bindings on iOS. React Native 0.84 removes the legacy bridge that older bindings
+need to load, and 0.87 removes the class they are compiled with. They apply to older releases too, although those
+declare `>=0.76`.
+
+React Native and Expo versions with the next release:
+
+| React Native | Expo SDK | core, openid4vc | didcomm | Checked on an iOS simulator |
+|---|---|---|---|---|
+| 0.81 | 54 | Yes | Expected | 0.81.6, OpenID4VC, with askar 0.6.0 |
+| 0.83 | 55 | Yes | Yes | 0.83.10, OpenID4VC; the DIDComm bindings load |
+| 0.85 | 56 | Expected | No | Not checked |
+| 0.86 | 57 | Yes | No | 0.86.3, OpenID4VC; `indy-vdr-react-native` does not load |
+| 0.88 | 58 | No | No | 0.88.1, `askar-react-native` 0.6.0 does not compile (0.6.1 uses the same class) |
+
+"Expected" follows from the source of the bindings and React Native. Android, and React Native versions below 0.81, were
+not checked.
 
 - **React Native 0.84 and later need `@openwallet-foundation/askar-react-native` 0.6.1.** With 0.6.0 the app builds, but
   stops at startup with `Unable to install the turboModule: askar`.
@@ -40,7 +63,7 @@ and 0.86.3 (Expo 57). The native bindings of DIDComm were loaded with 0.83.10.
 ### React Native CLI
 
 - Node.js >= 20
-- React Native >= 0.76, see [supported versions](#supported-react-native-versions)
+- React Native >= 0.76, see [compatibility](#compatibility)
 - Xcode (for iOS builds)
 - Android Studio (for Android builds)
 
@@ -66,10 +89,12 @@ yarn add @credebl/ssi-mobile-core
 
 ### Step 2 — Install the required native peer dependency
 
+Install the version that belongs to your SDK version, see [compatibility](#compatibility). For SDK 2.3.0 it is 0.6.0.
+
 ```bash
-npm install @openwallet-foundation/askar-react-native
+npm install @openwallet-foundation/askar-react-native@0.6.1
 # or
-yarn add @openwallet-foundation/askar-react-native
+yarn add @openwallet-foundation/askar-react-native@0.6.1
 ```
 
 ### Step 3 — iOS: install pods
@@ -183,9 +208,9 @@ DIDComm lets your wallet connect to issuers, receive credential offers, and resp
 **Install additional packages:**
 
 ```bash
-npm install @credebl/ssi-mobile-didcomm @hyperledger/anoncreds-react-native @hyperledger/indy-vdr-react-native
+npm install @credebl/ssi-mobile-didcomm @hyperledger/anoncreds-react-native@0.4.1 @hyperledger/indy-vdr-react-native@0.3.0
 # or
-yarn add @credebl/ssi-mobile-didcomm @hyperledger/anoncreds-react-native @hyperledger/indy-vdr-react-native
+yarn add @credebl/ssi-mobile-didcomm @hyperledger/anoncreds-react-native@0.4.1 @hyperledger/indy-vdr-react-native@0.3.0
 ```
 
 **iOS — install pods:**

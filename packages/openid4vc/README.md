@@ -7,7 +7,7 @@ Digital Credentials API, and display SD-JWT VC, mdoc and W3C credentials.
 npm install @credebl/ssi-mobile-core @credebl/ssi-mobile-openid4vc
 ```
 
-This package requires React Native >= 0.76 and < 0.87 ([details](../../README.md#supported-react-native-versions)) and
+This package requires React Native >= 0.76 and < 0.87 ([details](../../README.md#compatibility)) and
 the core SDK setup in the [root README](../../README.md). It is built against Credo 0.7.4, so make sure your app resolves
 a single matching Credo version. Expo Go is not supported.
 
