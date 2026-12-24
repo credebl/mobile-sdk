@@ -19,10 +19,28 @@ The CREDEBL Mobile SDK is a React Native SDK for adding **Self-Sovereign Identit
 
 ## Prerequisites
 
+### Supported React Native versions
+
+| Packages | React Native | Limited by |
+|---|---|---|
+| `ssi-mobile-core`, `ssi-mobile-openid4vc` | >= 0.76 and < 0.87 | `askar-react-native` 0.6 does not compile on iOS with 0.87 |
+| `ssi-mobile-didcomm` | >= 0.76 and < 0.84 | `indy-vdr-react-native` 0.3.0 does not load on iOS with 0.84, which removes the legacy bridge |
+
+Checked on an iOS simulator, by receiving and presenting credentials over OpenID4VC: 0.81.6 (Expo 54), 0.83.10 (Expo 55)
+and 0.86.3 (Expo 57). The native bindings of DIDComm were loaded with 0.83.10.
+
+- **React Native 0.84 and later need `@openwallet-foundation/askar-react-native` 0.6.1.** With 0.6.0 the app builds, but
+  stops at startup with `Unable to install the turboModule: askar`.
+- **React Native 0.81** does not transform static class blocks by default, and Metro fails on `@sd-jwt/core`. Add
+  `@babel/plugin-transform-class-static-block` to the `plugins` of your `babel.config.js`.
+- **Expo:** `ssi-mobile-openid4vc` uses `expo-asset`, `expo-image` and `expo-image-manipulator`. Make your app resolve
+  the versions of its own Expo SDK (`npx expo install --check`), with `overrides` or `resolutions` if needed. Another
+  version can crash the app at startup.
+
 ### React Native CLI
 
 - Node.js >= 20
-- React Native >= 0.76
+- React Native >= 0.76, see [supported versions](#supported-react-native-versions)
 - Xcode (for iOS builds)
 - Android Studio (for Android builds)
 

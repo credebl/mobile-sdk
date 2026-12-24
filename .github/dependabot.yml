@@ -30,7 +30,8 @@ updates:
       - dependency-type: "all"
 
     # For 0.x packages a "minor" bump is breaking, and these must stay in step with the Credo
-    # release the SDK is built on (native bindings, @owf/mdoc, Digital Credentials API) or change
+    # release the SDK is built on (native bindings, @owf/mdoc, Digital Credentials API), with the
+    # React Native versions the native bindings support (react-native), or change
     # the build output and lint rules (tsdown, biome). Upgrade them deliberately, not in the
     # weekly group. Security updates are still raised.
     ignore:
@@ -39,6 +40,8 @@ updates:
       - dependency-name: "@openwallet-foundation/askar-*"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "@hyperledger/*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "react-native"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "@owf/mdoc"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
