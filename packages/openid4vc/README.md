@@ -18,10 +18,22 @@ import { OpenID4VCSDK } from '@credebl/ssi-mobile-openid4vc'
 
 const openid4vc = new OpenID4VCSDK({
   notificationTimeoutMs: 5000, // default
+  dcApiFallbackIcon: require('./assets/icon.png'), // optional, see below
   // trustedCertificates / getTrustedCertificatesForVerification (X.509)
 })
 // MobileSDK.initializeSDK({ ..., modules: { openid4vc } })
 ```
+
+## Icons in the Android credential chooser
+
+`storeOpenIdCredential` and `registerCredentialsForDcApi` register the stored SD-JWT VC and mdoc credentials with the
+Digital Credentials API of Android. The icon of a credential is the first of these images that can be loaded:
+
+1. the background image of the credential
+2. the logo of the issuer
+3. `dcApiFallbackIcon` of the `OpenID4VCSDK` configuration: a bundled image (`require('./icon.png')`), a URL or a data URL
+
+A bundled image also works offline. Only the default matcher, `ubique`, shows icons.
 
 ## VCDM 2.0 credentials with Data Integrity proofs
 

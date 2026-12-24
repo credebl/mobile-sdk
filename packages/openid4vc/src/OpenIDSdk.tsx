@@ -52,6 +52,7 @@ import {
 } from './dcapi/mapAttributes'
 import { type DecodedMdocCredential, decodeMdocCredential, decodeSdJwt } from './decode'
 import {
+  type CredentialDisplay,
   type FormattedSubmission,
   type FormattedSubmissionEntry,
   type FormattedSubmissionEntrySatisfiedCredential,
@@ -97,6 +98,13 @@ export type OpenId4VcConfiguration = {
    * @default 5000
    */
   notificationTimeoutMs?: number
+
+  /**
+   * Icon of a credential in the credential chooser of Android (Digital Credentials API), for when the background image
+   * of the credential and the logo of its issuer are missing or cannot be loaded, for example the icon of the wallet.
+   * A bundled image (`require('./icon.png')`), a URL or a data URL. Only the `ubique` matcher shows icons.
+   */
+  dcApiFallbackIcon?: number | string
 } & X509ModuleConfigOptions
 
 type OpenIdCredentialRecord = W3cCredentialRecord | W3cV2CredentialRecord | SdJwtVcRecord | MdocRecord
@@ -902,15 +910,25 @@ export class OpenID4VCSDK implements MobileSDKModule {
     const mdocRecords = await agent.mdoc.getAll()
     const sdJwtVcRecords = await agent.sdJwtVc.getAll()
 
+    const loadImage = (source?: string | number) =>
+      source ? loadCachedImageAsBase64DataUrl(agent.config.logger, source) : undefined
+    // Loaded at most once, and only when a credential needs it
+    let fallbackIcon: ReturnType<typeof loadImage>
+    const loadFallbackIcon = () => {
+      fallbackIcon ??= loadImage(this.configuration.dcApiFallbackIcon)
+      return fallbackIcon
+    }
+    // An image that cannot be loaded is logged, and the next one is used
+    const loadIcon = async (display: CredentialDisplay) =>
+      (await loadImage(display.backgroundImage?.url)) ??
+      (await loadImage(display.issuer.logo?.url)) ??
+      (await loadFallbackIcon())
+
     const mdocCredentials = mdocRecords.map(async (record): Promise<CredentialItem> => {
       const mdoc = record.firstCredential
       const { display } = getCredentialForDisplay(record)
 
-      const iconDataUrl = display.backgroundImage?.url
-        ? await loadCachedImageAsBase64DataUrl(agent.config.logger, display.backgroundImage?.url)
-        : display.issuer.logo?.url
-          ? await loadCachedImageAsBase64DataUrl(agent.config.logger, display.issuer.logo.url)
-          : undefined
+      const iconDataUrl = await loadIcon(display)
 
       return {
         id: record.id,
@@ -932,11 +950,7 @@ export class OpenID4VCSDK implements MobileSDKModule {
       const sdJwtVc = record.firstCredential
       const { display } = getCredentialForDisplay(record)
 
-      const iconDataUrl = display.backgroundImage?.url
-        ? await loadCachedImageAsBase64DataUrl(agent.config.logger, display.backgroundImage?.url)
-        : display.issuer.logo?.url
-          ? await loadCachedImageAsBase64DataUrl(agent.config.logger, display.issuer.logo.url)
-          : undefined
+      const iconDataUrl = await loadIcon(display)
 
       return {
         id: record.id,

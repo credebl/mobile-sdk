@@ -116,18 +116,19 @@ export async function resizeImageWithAspectRatio(logger: Logger, asset: ExpoAsse
 
 export async function loadCachedImageAsBase64DataUrl(
   logger: Logger,
-  url: string
+  /** A URL or data URL, or a bundled asset, i.e. the number from `require('./icon.png')` */
+  source: string | number
 ): Promise<`data:image/${'jpg' | 'png'};base64,${string}` | undefined> {
   let asset: ExpoAsset.Asset
 
   try {
-    if (url.startsWith('data:')) {
-      return url as `data:image/${'jpg' | 'png'};base64,${string}`
+    if (typeof source === 'string' && source.startsWith('data:')) {
+      return source as `data:image/${'jpg' | 'png'};base64,${string}`
     }
-    if (url.startsWith('http')) {
-      asset = await ExpoAsset.Asset.fromURI(url).downloadAsync()
+    if (typeof source === 'string' && source.startsWith('http')) {
+      asset = await ExpoAsset.Asset.fromURI(source).downloadAsync()
     } else {
-      asset = ExpoAsset.Asset.fromModule(url)
+      asset = ExpoAsset.Asset.fromModule(source)
     }
 
     return await resizeImageWithAspectRatio(logger, asset)
