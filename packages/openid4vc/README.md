@@ -8,7 +8,7 @@ npm install @credebl/ssi-mobile-core @credebl/ssi-mobile-openid4vc
 ```
 
 This package requires React Native >= 0.76 and < 0.87 ([details](../../README.md#compatibility)) and
-the core SDK setup in the [root README](../../README.md). It is built against Credo 0.7.4, so make sure your app resolves
+the core SDK setup in the [root README](../../README.md). It is built against Credo 0.7.5, so make sure your app resolves
 a single matching Credo version. Expo Go is not supported.
 
 Register the module when you initialize the core SDK:
@@ -29,7 +29,7 @@ The wallet can receive, store, list, present and delete `ldp_vc` credentials of 
 with an `eddsa-jcs-2022` or `eddsa-rdfc-2022` proof. They are stored as `W3cV2CredentialRecord`, and have the claim
 format `di_vc`. Use the same methods as for other credentials.
 
-- **Credo patches.** Support comes from the patches to `@credo-ts/core` and `@credo-ts/openid4vc` 0.7.4 in
+- **Credo patches.** Support comes from the patches to `@credo-ts/core` and `@credo-ts/openid4vc` 0.7.5 in
   [`patches/`](../../patches). Patches are not part of the published packages, so apply them in your app with the patch
   support of your package manager, or with `patch-package`.
 - **`rdf-canonize` 5.** The patched `@credo-ts/core` imports it. With npm or yarn, add `rdf-canonize@^5.0.0` to the
@@ -177,7 +177,7 @@ the same issuance session.
   context hoping to report a deletion days later: it holds the access token, so keep it in memory only and never log
   it.
 
-Credo 0.7.4 does not send `event_description`, so it is not supported. Deferred credentials do not get notifications
+Credo 0.7.5 does not send `event_description`, so it is not supported. Deferred credentials do not get notifications
 yet.
 
 ## Readable holder errors

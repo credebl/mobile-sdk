@@ -193,3 +193,4 @@ index 34b99f1d7e4ef0958075417e06dfcfb03e636e41..f21cc97a11112d610cc6effa66a5607b
 +export { isW3cV2DataIntegrityPresentation, credoJwtIssuerToOpenId4VcJwtIssuer, dcqlCredentialQueryToPresentationFormat, decodeJwtIssuer, encodeJwtIssuer, getProofTypeFromPublicJwk, getPublicJwkFromDid, getSupportedJwaSignatureAlgorithms, getSupportedResponseEncryptionJwks, getVerificationMethodFromDid, supportedJarmContentEncryptionAlgorithms };
  
  //# sourceMappingURL=utils.mjs.map
+\ No newline at end of file

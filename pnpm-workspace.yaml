@@ -4,17 +4,17 @@ packages:
 catalog:
   '@astronautlabs/jsonpath': ^1.1.2
   '@biomejs/biome': 2.5.15
-  '@credo-ts/anoncreds': 0.7.4
-  '@credo-ts/askar': 0.7.4
-  '@credo-ts/core': 0.7.4
-  '@credo-ts/didcomm': 0.7.4
+  '@credo-ts/anoncreds': 0.7.5
+  '@credo-ts/askar': 0.7.5
+  '@credo-ts/core': 0.7.5
+  '@credo-ts/didcomm': 0.7.5
   '@credo-ts/didcomm-push-notifications': 0.0.4-alpha-20261026124349
-  '@credo-ts/indy-vdr': 0.7.4
-  '@credo-ts/node': 0.7.4
-  '@credo-ts/openid4vc': 0.7.4
-  '@credo-ts/question-answer': 0.7.4
-  '@credo-ts/react-native': 0.7.4
-  # Keep the native bindings and their -shared packages in step, within Credo 0.7.4's peer ranges
+  '@credo-ts/indy-vdr': 0.7.5
+  '@credo-ts/node': 0.7.5
+  '@credo-ts/openid4vc': 0.7.5
+  '@credo-ts/question-answer': 0.7.5
+  '@credo-ts/react-native': 0.7.5
+  # Keep the native bindings and their -shared packages in step, within Credo 0.7.5's peer ranges
   # (@credo-ts/anoncreds: anoncreds-shared ^0.4; @credo-ts/askar: askar-shared ^0.4.3 || ^0.5 || ^0.6).
   # They limit the React Native peer ranges: none compiles on iOS with React Native >= 0.87, and indy-vdr 0.3.0 does not
   # load with >= 0.84, which has no legacy bridge at runtime.
@@ -62,13 +62,13 @@ overrides:
 
 # The eddsa-rdfc-2022 patch to @credo-ts/core needs RDFC-1.0. The JSON-LD library keeps its own rdf-canonize 3.
 packageExtensions:
-  '@credo-ts/core@0.7.4':
+  '@credo-ts/core@0.7.5':
     dependencies:
       rdf-canonize: ^5.0.0
 
 patchedDependencies:
-  '@credo-ts/core@0.7.4': patches/@credo-ts__core@0.7.4.patch
-  '@credo-ts/didcomm@0.7.4': patches/@credo-ts__didcomm@0.7.4.patch
-  '@credo-ts/openid4vc@0.7.4': patches/@credo-ts__openid4vc@0.7.4.patch
+  '@credo-ts/core@0.7.5': patches/@credo-ts__core@0.7.5.patch
+  '@credo-ts/didcomm@0.7.5': patches/@credo-ts__didcomm@0.7.5.patch
+  '@credo-ts/openid4vc@0.7.5': patches/@credo-ts__openid4vc@0.7.5.patch
   '@digitalcredentials/jsonld-signatures@12.0.1': patches/@digitalcredentials__jsonld-signatures@12.0.1.patch
   '@digitalcredentials/jsonld@9.0.0': patches/@digitalcredentials__jsonld@9.0.0.patch
