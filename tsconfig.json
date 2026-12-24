@@ -16,6 +16,7 @@
     "esModuleInterop": true,
     "allowJs": true,
     "resolveJsonModule": true,
+    "isolatedModules": true,
     "skipLibCheck": true,
     "useUnknownInCatchVariables": false
   },

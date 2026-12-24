@@ -1,9 +1,9 @@
 import {
   ConsoleLogger,
   Hasher,
-  JwsProtectedHeaderOptions,
+  type JwsProtectedHeaderOptions,
   JwtPayload,
-  KeyDidCreateOptions,
+  type KeyDidCreateOptions,
   Kms,
   LogLevel,
   TypedArrayEncoder,
@@ -21,9 +21,9 @@ export * from './wallet'
 export {
   ConsoleLogger,
   Hasher,
-  JwsProtectedHeaderOptions,
+  type JwsProtectedHeaderOptions,
   JwtPayload,
-  KeyDidCreateOptions,
+  type KeyDidCreateOptions,
   Kms,
   LogLevel,
   TypedArrayEncoder,

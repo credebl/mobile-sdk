@@ -39,3 +39,8 @@ jobs:
       - name: Check types
         run: pnpm types:check
 
+      - name: Build
+        run: pnpm build
+
+      - name: Check the built packages
+        run: pnpm build:check
