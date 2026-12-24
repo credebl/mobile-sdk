@@ -1,10 +1,10 @@
 import { GenericRecord, MdocRecord, SdJwtVcRecord, W3cCredentialRecord, W3cV2CredentialRecord } from '@credo-ts/core'
 import {
   OpenId4VciAuthorizationFlow,
-  OpenId4VciRequestTokenResponse,
-  OpenId4VciResolvedAuthorizationRequest,
-  OpenId4VciResolvedCredentialOffer,
-  OpenId4VciTxCode,
+  type OpenId4VciRequestTokenResponse,
+  type OpenId4VciResolvedAuthorizationRequest,
+  type OpenId4VciResolvedCredentialOffer,
+  type OpenId4VciTxCode,
 } from '@credo-ts/openid4vc'
 
 export * from './authorization'
@@ -38,10 +38,10 @@ export {
   GenericRecord,
   MdocRecord,
   OpenId4VciAuthorizationFlow,
-  OpenId4VciRequestTokenResponse,
-  OpenId4VciResolvedAuthorizationRequest,
-  OpenId4VciResolvedCredentialOffer,
-  OpenId4VciTxCode,
+  type OpenId4VciRequestTokenResponse,
+  type OpenId4VciResolvedAuthorizationRequest,
+  type OpenId4VciResolvedCredentialOffer,
+  type OpenId4VciTxCode,
   SdJwtVcRecord,
   W3cCredentialRecord,
   W3cV2CredentialRecord,

@@ -10,6 +10,7 @@ export const dataPath = mkdtempSync(join(tmpdir(), 'mobile-sdk-test-'))
 const stubs = {
   // The tests use the SDK classes, and render nothing
   react: `
+    export default {}
     export const createContext = () => ({ Provider: () => null })
     export const [useCallback, useContext, useEffect, useMemo, useRef, useState] = Array(6).fill(() => undefined)`,
   'react/jsx-runtime': 'export const jsx = () => null; export const jsxs = jsx; export const Fragment = null',
@@ -18,7 +19,7 @@ const stubs = {
   'expo-image': 'export const Image = {}',
   'expo-image-manipulator': 'export const ImageManipulator = {}; export const SaveFormat = {}',
   '@animo-id/expo-digital-credentials-api':
-    'export const registerCredentials = async () => {}; export const sendResponse = () => {}',
+    'export const registerCredentials = async () => {}; export const sendResponse = () => {}; export const sendErrorResponse = () => {}',
   '@openwallet-foundation/askar-react-native': `export { askar } from '@openwallet-foundation/askar-nodejs'`,
   '@credo-ts/react-native': `
     import { agentDependencies as nodeDependencies, NodeFileSystem } from '@credo-ts/node'
@@ -40,10 +41,9 @@ const rdfCanonizeReactNative = {
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
-    // In the workspace the core package resolves to its TypeScript source. Use the build of the only part this package
-    // imports: the index re-exports types as values, which bundlers accept and Node does not.
+    // In the workspace the core package resolves to its TypeScript source
     if (specifier === '@credebl/ssi-mobile-core') {
-      return nextResolve(new URL('../../../core/build/providers/recordUtils.mjs', import.meta.url).href, context)
+      return nextResolve(new URL('../../../core/build/index.mjs', import.meta.url).href, context)
     }
     if (specifier in stubs) return { url: `stub:${specifier}`, format: 'module', shortCircuit: true }
     if (context.parentURL?.startsWith('stub:'))
