@@ -11,4 +11,4 @@ Receive, store, list, tag, delete and present VCDM 2.0 `ldp_vc` credentials with
 - New holder keys for `ldp_vc` credentials are Ed25519 keys when the issuer accepts `EdDSA`, whatever the order of its algorithms. Presentations of these credentials need an Ed25519 key.
 - The `require` policy of `holderDidUrl` also checks the subject of VCDM 2.0 credentials.
 
-Apps must apply the updated patches to `@credo-ts/core` and `@credo-ts/openid4vc` 0.7.4 and install `rdf-canonize` 5. No `crypto.subtle` polyfill is needed. See the README of `@credebl/ssi-mobile-openid4vc`.
+Apps must apply the updated patches to `@credo-ts/core` and `@credo-ts/openid4vc` 0.7.5 and install `rdf-canonize` 5. No `crypto.subtle` polyfill is needed. See the README of `@credebl/ssi-mobile-openid4vc`.

@@ -1,5 +1,5 @@
 diff --git a/build/modules/dcql/DcqlService.mjs b/build/modules/dcql/DcqlService.mjs
-index 15b71d37cf29b67e9dfbf261b8cb02111993475b..21ff782bccd49374c9df35ee1e8bb0b25a937659 100644
+index 4bc669a3e412d4a130323e876d43d4b32c8ff2f1..21ff782bccd49374c9df35ee1e8bb0b25a937659 100644
 --- a/build/modules/dcql/DcqlService.mjs
 +++ b/build/modules/dcql/DcqlService.mjs
 @@ -15,6 +15,8 @@ import { W3cPresentation } from "../vc/models/presentation/W3cPresentation.mjs";
@@ -11,12 +11,8 @@ index 15b71d37cf29b67e9dfbf261b8cb02111993475b..21ff782bccd49374c9df35ee1e8bb0b2
  import { W3cV2EnvelopedVerifiableCredential } from "../vc/models/credential/W3cV2EnvelopedVerifiableCredential.mjs";
  import { W3cV2Presentation } from "../vc/models/presentation/W3cV2Presentation.mjs";
  import { applyDisclosuresForPaths, buildDisclosureFrameForPayload, buildPresentationFrameForPaths, getClaimPathsForDcqlClaimSet } from "../sd-jwt-vc/disclosureFrame.mjs";
-@@ -80,9 +82,11 @@ let DcqlService = class DcqlService {
- 		if (formats.has("ldp_vc")) {
- 			const w3cRecords = await w3cCredentialRepository.findByQuery(agentContext, {
- 				claimFormat: "ldp_vc",
--				$or: dcqlQuery.credentials.flatMap((c) => c.format === "jwt_vc_json" ? c.meta.type_values : []).map((typeValues) => ({ expandedTypes: typeValues }))
-+				$or: dcqlQuery.credentials.flatMap((c) => c.format === "ldp_vc" ? c.meta.type_values : []).map((typeValues) => ({ expandedTypes: typeValues }))
+@@ -83,6 +85,8 @@ let DcqlService = class DcqlService {
+ 				$or: dcqlQuery.credentials.flatMap((c) => c.format === "ldp_vc" ? c.meta.type_values : []).map((typeValues) => ({ expandedTypes: typeValues }))
  			});
  			allRecords.push(...w3cRecords);
 +			const w3cV2DiRecords = await agentContext.dependencyManager.resolve(W3cV2CredentialRepository).findByQuery(agentContext, { claimFormat: "di_vc" });
@@ -169,10 +165,10 @@ index d78c9605fcbc6e41e6500ed7aa3306c4df7619a5..4f1a2d2ef7fef322bc427adf24e49f0c
  				presentationToCreate = {
  					claimFormat: "vp+sd-jwt",
 diff --git a/build/modules/dif-presentation-exchange/DifPresentationExchangeService.mjs b/build/modules/dif-presentation-exchange/DifPresentationExchangeService.mjs
-index 3367607190fc33c7a1e45d964a3dd1473a216c82..716e2c814a8fbc4577996b58d18da15facc7f14a 100644
+index 65313d9d79f458028a887dc74216971c8527a721..c561ee48371243a91d2722bad34f4589db3ed3d4 100644
 --- a/build/modules/dif-presentation-exchange/DifPresentationExchangeService.mjs
 +++ b/build/modules/dif-presentation-exchange/DifPresentationExchangeService.mjs
-@@ -197,7 +197,7 @@ let DifPresentationExchangeService = class DifPresentationExchangeService {
+@@ -198,7 +198,7 @@ let DifPresentationExchangeService = class DifPresentationExchangeService {
  		const suitableSignatureSuites = this.getSigningAlgorithmsForPresentationDefinitionAndInputDescriptors(algorithmsSatisfyingDefinition, inputDescriptorAlgorithms);
  		const signatureSuiteRegistry = agentContext.dependencyManager.resolve(SignatureSuiteRegistry);
  		const publicJwk = getPublicJwkFromVerificationMethod(verificationMethod);
@@ -181,7 +177,7 @@ index 3367607190fc33c7a1e45d964a3dd1473a216c82..716e2c814a8fbc4577996b58d18da15f
  		if (supportedSignatureSuites.length === 0) throw new DifPresentationExchangeError(`Couldn't find a supported signature suite for the given jwk ${getJwkHumanDescription(publicJwk.toJson())}`);
  		if (suitableSignatureSuites) {
  			const foundSignatureSuite = supportedSignatureSuites.find((suite) => suitableSignatureSuites.includes(suite.proofType));
-@@ -353,6 +353,15 @@ let DifPresentationExchangeService = class DifPresentationExchangeService {
+@@ -354,6 +354,15 @@ let DifPresentationExchangeService = class DifPresentationExchangeService {
  		return agentContext.dependencyManager.resolve(MdocApi);
  	}
  };
@@ -536,3 +532,4 @@ index 2f72ef11473a4665ac12bd769e957eba5c9afed0..c1c682e5fb88f9f9f346c0da8372d7e3
 +export type VersionString = string;
  //#endregion
  //# sourceMappingURL=version.d.mts.map
+\ No newline at end of file

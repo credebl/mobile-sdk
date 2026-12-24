@@ -30,7 +30,7 @@
   },
   "dependencies": {
     "@animo-id/expo-digital-credentials-api": "^0.4.0",
-    "@owf/mdoc": "^0.8.1",
+    "@owf/mdoc": ">=0.8.1 <0.8.3",
     "@owf/token-status-list": "^0.4.1",
     "@astronautlabs/jsonpath": "catalog:",
     "@credebl/ssi-mobile-core": "workspace:*",
