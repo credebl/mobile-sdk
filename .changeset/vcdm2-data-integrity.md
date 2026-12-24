@@ -1,6 +1,6 @@
 ---
-'@credebl/ssi-mobile-core': minor
-'@credebl/ssi-mobile-openid4vc': minor
+'@credebl/ssi-mobile-core': patch
+'@credebl/ssi-mobile-openid4vc': patch
 ---
 
 Receive, store, list, tag, delete and present VCDM 2.0 `ldp_vc` credentials with W3C Data Integrity proofs (`eddsa-jcs-2022` and `eddsa-rdfc-2022`).
