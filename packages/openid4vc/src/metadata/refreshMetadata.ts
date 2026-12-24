@@ -22,7 +22,7 @@ export function getRefreshCredentialMetadata(
  * NOTE: this does not save the record.
  */
 export function setRefreshCredentialMetadata(
-  credentialRecord: W3cCredentialRecord | SdJwtVcRecord | MdocRecord,
+  credentialRecord: W3cCredentialRecord | W3cV2CredentialRecord | SdJwtVcRecord | MdocRecord,
   metadata: RefreshCredentialMetadata
 ) {
   credentialRecord.metadata.set(refreshCredentialMetadataKey, metadata)

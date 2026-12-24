@@ -3,7 +3,7 @@ import type { PropsWithChildren } from 'react'
 import { createContext, useContext, useEffect, useState } from 'react'
 import { recordsAddedByType, recordsRemovedByType, recordsUpdatedByType } from './recordUtils'
 
-export { W3cCredentialRecord, W3cVerifiableCredential } from '@credo-ts/core'
+export { W3cCredentialRecord, type W3cVerifiableCredential } from '@credo-ts/core'
 
 type W3cCredentialRecordState = {
   w3cCredentialRecords: Array<W3cCredentialRecord>

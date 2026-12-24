@@ -36,10 +36,33 @@ index 49796e0538567e2639f554050206f8d6c046d7fd..2077f54ae9f7403c300ca121451899e8
 -export { OpenId4VcApi, OpenId4VcHolderApi, OpenId4VcHolderModule, OpenId4VcIssuanceSessionRecord, OpenId4VcIssuanceSessionRepository, OpenId4VcIssuanceSessionState, OpenId4VcIssuerApi, OpenId4VcIssuerEvents, OpenId4VcIssuerModule, OpenId4VcIssuerModuleConfig, OpenId4VcIssuerRecord, OpenId4VcIssuerService, OpenId4VcModule, OpenId4VcModuleConfig, OpenId4VcVerificationSessionRecord, OpenId4VcVerificationSessionRepository, OpenId4VcVerificationSessionState, OpenId4VcVerifierApi, OpenId4VcVerifierEvents, OpenId4VcVerifierModule, OpenId4VcVerifierModuleConfig, OpenId4VcVerifierRecord, OpenId4VcVerifierRepository, OpenId4VciAuthorizationFlow, OpenId4VciCredentialFormatProfile, OpenId4VciHolderService, OpenId4VciKeyAttestationLevel, OpenId4VpHolderService, OpenId4VpVerifierService, authorizationCodeGrantIdentifier, dynamicOid4vciClientAuthentication, getAllowedAndRequestedScopeValues, getCredentialConfigurationsSupportedForScopes, getOfferedCredentials, getOid4vcCallbacks, getOid4vcDecryptJweCallback, getOid4vcEncryptJweCallback, getOid4vcJwtSignCallback, getOid4vcJwtVerifyCallback, getRequestedCredentialConfigurationsForScope, getScopesFromCredentialConfigurationsSupported, keyAttestationLevelSatisfies, openId4VciSupportedCredentialFormats, preAuthorizedCodeGrantIdentifier };
 +export { OpenId4VcApi, OpenId4VcHolderApi, OpenId4VcHolderModule, OpenId4VcIssuanceSessionRecord, OpenId4VcIssuanceSessionRepository, OpenId4VcIssuanceSessionState, OpenId4VcIssuerApi, OpenId4VcIssuerEvents, OpenId4VcIssuerModule, OpenId4VcIssuerModuleConfig, OpenId4VcIssuerRecord, OpenId4VcIssuerRepository, OpenId4VcIssuerService, OpenId4VcModule, OpenId4VcModuleConfig, OpenId4VcVerificationSessionRecord, OpenId4VcVerificationSessionRepository, OpenId4VcVerificationSessionState, OpenId4VcVerifierApi, OpenId4VcVerifierEvents, OpenId4VcVerifierModule, OpenId4VcVerifierModuleConfig, OpenId4VcVerifierRecord, OpenId4VcVerifierRepository, OpenId4VciAuthorizationFlow, OpenId4VciCredentialFormatProfile, OpenId4VciHolderService, OpenId4VciKeyAttestationLevel, OpenId4VpHolderService, OpenId4VpVerifierService, authorizationCodeGrantIdentifier, dynamicOid4vciClientAuthentication, getAllowedAndRequestedScopeValues, getCredentialConfigurationsSupportedForScopes, getOfferedCredentials, getOid4vcCallbacks, getOid4vcDecryptJweCallback, getOid4vcEncryptJweCallback, getOid4vcJwtSignCallback, getOid4vcJwtVerifyCallback, getRequestedCredentialConfigurationsForScope, getScopesFromCredentialConfigurationsSupported, keyAttestationLevelSatisfies, openId4VciSupportedCredentialFormats, preAuthorizedCodeGrantIdentifier };
 diff --git a/build/openid4vc-holder/OpenId4VciHolderService.mjs b/build/openid4vc-holder/OpenId4VciHolderService.mjs
-index fbe85f182f916d262b485a5dbea63d8759a8b2da..85e868880182adbbd42f47fe191ea64e68ba2d96 100644
+index fbe85f182f916d262b485a5dbea63d8759a8b2da..98083b260b1bed523531fa73d2ae26c6d271d414 100644
 --- a/build/openid4vc-holder/OpenId4VciHolderService.mjs
 +++ b/build/openid4vc-holder/OpenId4VciHolderService.mjs
-@@ -577,11 +577,13 @@ let OpenId4VciHolderService = class OpenId4VciHolderService {
+@@ -7,10 +7,21 @@ import { openId4VciSupportedCredentialFormats } from "./OpenId4VciHolderServiceO
+ import __decorateMetadata from "../_virtual/_@oxc-project_runtime@0.151.0/helpers/esm/decorateMetadata.mjs";
+ import __decorateParam from "../_virtual/_@oxc-project_runtime@0.151.0/helpers/esm/decorateParam.mjs";
+ import __decorate from "../_virtual/_@oxc-project_runtime@0.151.0/helpers/esm/decorate.mjs";
+-import { CredoError, DidsApi, InjectionSymbols, Kms, Mdoc, MdocApi, MdocRecord, SdJwtVcApi, SdJwtVcRecord, SignatureSuiteRegistry, TypedArrayEncoder, W3cCredentialRecord, W3cCredentialService, W3cJsonLdCredentialService, W3cJsonLdVerifiableCredential, W3cJwtVerifiableCredential, W3cV2CredentialRecord, W3cV2CredentialService, W3cV2SdJwtVerifiableCredential, inject, injectable, parseDid, replaceError } from "@credo-ts/core";
++import { CREDENTIALS_CONTEXT_V2_URL, CredoError, DidsApi, InjectionSymbols, Kms, Mdoc, MdocApi, MdocRecord, SdJwtVcApi, SdJwtVcRecord, SignatureSuiteRegistry, TypedArrayEncoder, W3cCredentialRecord, W3cCredentialService, W3cJsonLdCredentialService, W3cJsonLdVerifiableCredential, W3cJwtVerifiableCredential, W3cV2CredentialRecord, W3cV2CredentialService, W3cV2DataIntegrityVerifiableCredential, W3cV2JwtVerifiableCredential, W3cV2SdJwtVerifiableCredential, asArray, inject, injectable, parseDid, replaceError } from "@credo-ts/core";
+ import { Oauth2Client, Oauth2ServerErrorResponseError, SupportedClientAuthenticationMethod, authorizationCodeGrantIdentifier, clientAuthenticationAnonymous, clientAuthenticationClientAttestationJwt, clientAuthenticationClientAttestationJwtDpop, clientAuthenticationNone, decodeJwt, getAuthorizationServerMetadataFromList, preAuthorizedCodeGrantIdentifier, refreshTokenGrantIdentifier, requestClientAttestationChallenge } from "@openid4vc/oauth2";
+ import { AuthorizationFlow, Openid4vciClient, Openid4vciRetrieveCredentialsError, Openid4vciVersion, determineAuthorizationServerForCredentialOffer, parseKeyAttestationJwt } from "@openid4vc/openid4vci";
+ //#region src/openid4vc-holder/OpenId4VciHolderService.ts
++function isW3cV2Jwt(compact) {
++	try {
++		const { payload } = decodeJwt({ jwt: compact });
++		return payload["@context"] !== void 0 && payload.vc === void 0;
++	} catch {
++		return false;
++	}
++}
++function isW3cV2JsonLd(credential) {
++	return asArray(credential["@context"])[0] === CREDENTIALS_CONTEXT_V2_URL;
++}
+ let OpenId4VciHolderService = class OpenId4VciHolderService {
+ 	constructor(logger, w3cCredentialService, w3cV2CredentialService) {
+ 		this.w3cCredentialService = w3cCredentialService;
+@@ -577,11 +588,13 @@ let OpenId4VciHolderService = class OpenId4VciHolderService {
  					break;
  				case "ldp_vc":
  					signatureAlgorithms = options.possibleProofOfPossessionSignatureAlgorithms.filter((signatureAlgorithm) => {
@@ -55,6 +78,56 @@ index fbe85f182f916d262b485a5dbea63d8759a8b2da..85e868880182adbbd42f47fe191ea64e
  						} catch {
  							return false;
  						}
+@@ -676,6 +689,24 @@ let OpenId4VciHolderService = class OpenId4VciHolderService {
+ 		}
+ 		if (options.format === "jwt_vc_json" || options.format === "jwt_vc_json-ld") {
+ 			if (!credentials.every((c) => typeof c === "string")) throw new CredoError(`Received credential(s) of format ${format}, but not all credential(s) are a string. ${JSON.stringify(credentials)}`);
++			// A VCDM 2.0 vc+jwt has the credential as the JWT payload, while VCDM 1.1 nests it in a `vc` claim
++			if (credentials.every((c) => isW3cV2Jwt(c))) {
++				const v2Result = await Promise.all(credentials.map(async (c) => {
++					const credential = W3cV2JwtVerifiableCredential.fromCompact(c);
++					const result = await this.w3cV2CredentialService.verifyCredential(agentContext, { credential });
++					return { credential, result };
++				}));
++				if (!v2Result.every((c) => c.result.isValid)) {
++					agentContext.config.logger.error("Failed to validate credentials", { result: v2Result });
++					throw new CredoError(`Failed to validate credential, error = ${v2Result.map((e) => e.result.error?.message).filter(Boolean).join(", ")}`);
++				}
++				return {
++					record: new W3cV2CredentialRecord({ credentialInstances: v2Result.map((r) => ({ credential: r.credential.encoded })) }),
++					notificationId,
++					credentialConfigurationId,
++					credentialConfiguration
++				};
++			}
+ 			const result = await Promise.all(credentials.map(async (c) => {
+ 				const credential = W3cJwtVerifiableCredential.fromSerializedJwt(c);
+ 				return {
+@@ -702,6 +733,24 @@ let OpenId4VciHolderService = class OpenId4VciHolderService {
+ 		}
+ 		if (format === "ldp_vc") {
+ 			if (!credentials.every((c) => typeof c === "object" && c !== null)) throw new CredoError(`Received credential(s) of format ${format}, but not all credential(s) are an object. ${JSON.stringify(credentials)}`);
++			// A VCDM 2.0 credential uses the credentials v2 context, and is secured with a Data Integrity proof
++			if (credentials.every((c) => isW3cV2JsonLd(c))) {
++				const v2Result = await Promise.all(credentials.map(async (c) => {
++					const credential = W3cV2DataIntegrityVerifiableCredential.fromObject(c);
++					const result = await this.w3cV2CredentialService.verifyCredential(agentContext, { credential });
++					return { credential, result };
++				}));
++				if (!v2Result.every((c) => c.result.isValid)) {
++					agentContext.config.logger.error("Failed to validate credentials", { result: v2Result });
++					throw new CredoError(`Failed to validate credential, error = ${v2Result.map((e) => e.result.error?.message).filter(Boolean).join(", ")}`);
++				}
++				return {
++					record: new W3cV2CredentialRecord({ credentialInstances: v2Result.map((r) => ({ credential: r.credential.encoded })) }),
++					notificationId,
++					credentialConfigurationId,
++					credentialConfiguration
++				};
++			}
+ 			const result = await Promise.all(credentials.map(async (c) => {
+ 				const credential = W3cJsonLdVerifiableCredential.fromJson(c);
+ 				return {
 diff --git a/build/openid4vc-issuer/OpenId4VcIssuerService.mjs b/build/openid4vc-issuer/OpenId4VcIssuerService.mjs
 index bf928c7749a7ddcfb2c35009de5061b30f129be8..a3046a57d343e22c2bc46607cacb3b9ad409ccf6 100644
 --- a/build/openid4vc-issuer/OpenId4VcIssuerService.mjs
@@ -79,7 +152,7 @@ index bf928c7749a7ddcfb2c35009de5061b30f129be8..a3046a57d343e22c2bc46607cacb3b9a
  			format: ClaimFormat.LdpVc,
  			credential: options.credential,
 diff --git a/build/shared/utils.mjs b/build/shared/utils.mjs
-index 34b99f1d7e4ef0958075417e06dfcfb03e636e41..e809065eb6c3fc3ae1c2b0e2fed434a45110062f 100644
+index 34b99f1d7e4ef0958075417e06dfcfb03e636e41..f21cc97a11112d610cc6effa66a5607b377e1a97 100644
 --- a/build/shared/utils.mjs
 +++ b/build/shared/utils.mjs
 @@ -108,8 +108,21 @@ async function credoJwtIssuerToOpenId4VcJwtIssuer(agentContext, createJwtIssuer)
@@ -106,11 +179,17 @@ index 34b99f1d7e4ef0958075417e06dfcfb03e636e41..e809065eb6c3fc3ae1c2b0e2fed434a4
  	if (supportedSignatureSuites.length === 0) throw new CredoError(`Couldn't find a supported signature suite for the given key ${key.jwkTypeHumanDescription}.`);
  	return supportedSignatureSuites[0].proofType;
  }
-@@ -125,6 +138,6 @@ function dcqlCredentialQueryToPresentationFormat(credential) {
+@@ -124,7 +137,12 @@ function dcqlCredentialQueryToPresentationFormat(credential) {
+ 		case "mso_mdoc": return ClaimFormat.MsoMdoc;
  	}
  }
++function isW3cV2DataIntegrityPresentation(presentation) {
++	if (typeof presentation !== "object" || presentation === null) return false;
++	const context = presentation["@context"];
++	return (Array.isArray(context) ? context[0] : context) === "https://www.w3.org/ns/credentials/v2";
++}
  //#endregion
 -export { credoJwtIssuerToOpenId4VcJwtIssuer, dcqlCredentialQueryToPresentationFormat, decodeJwtIssuer, encodeJwtIssuer, getProofTypeFromPublicJwk, getPublicJwkFromDid, getSupportedJwaSignatureAlgorithms, getSupportedResponseEncryptionJwks, supportedJarmContentEncryptionAlgorithms };
-+export { credoJwtIssuerToOpenId4VcJwtIssuer, dcqlCredentialQueryToPresentationFormat, decodeJwtIssuer, encodeJwtIssuer, getProofTypeFromPublicJwk, getPublicJwkFromDid, getSupportedJwaSignatureAlgorithms, getSupportedResponseEncryptionJwks, getVerificationMethodFromDid, supportedJarmContentEncryptionAlgorithms };
++export { isW3cV2DataIntegrityPresentation, credoJwtIssuerToOpenId4VcJwtIssuer, dcqlCredentialQueryToPresentationFormat, decodeJwtIssuer, encodeJwtIssuer, getProofTypeFromPublicJwk, getPublicJwkFromDid, getSupportedJwaSignatureAlgorithms, getSupportedResponseEncryptionJwks, getVerificationMethodFromDid, supportedJarmContentEncryptionAlgorithms };
  
  //# sourceMappingURL=utils.mjs.map

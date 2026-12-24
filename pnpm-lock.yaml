@@ -30,6 +30,9 @@ catalogs:
     '@credo-ts/indy-vdr':
       specifier: 0.7.4
       version: 0.7.4
+    '@credo-ts/node':
+      specifier: 0.7.4
+      version: 0.7.4
     '@credo-ts/openid4vc':
       specifier: 0.7.4
       version: 0.7.4
@@ -48,6 +51,9 @@ catalogs:
     '@hyperledger/indy-vdr-react-native':
       specifier: 0.3.0
       version: 0.3.0
+    '@openwallet-foundation/askar-nodejs':
+      specifier: 0.6.0
+      version: 0.6.0
     '@openwallet-foundation/askar-react-native':
       specifier: 0.6.0
       version: 0.6.0
@@ -90,15 +96,17 @@ overrides:
   valibot: 1.4.2
   yaml: 2.9.0
 
+packageExtensionsChecksum: sha256-IrBFzipHPC8n1YUFqOn0/24lVMH3DCAZv3N4RFviQws=
+
 patchedDependencies:
   '@credo-ts/core@0.7.4':
-    hash: 81f9979af246191445ea21d1fd6fdf19558a7daa3d76e6926ca0c4949f17340b
+    hash: 75f78c510dc4a9bf2253550c9e25e5095a294c75758f4d28b9b4c541408ed463
     path: patches/@credo-ts__core@0.7.4.patch
   '@credo-ts/didcomm@0.7.4':
     hash: 0e72a8e222f2368bfce43b0ddb24e2fff36479131fb035a093e6b69e5dc5e14b
     path: patches/@credo-ts__didcomm@0.7.4.patch
   '@credo-ts/openid4vc@0.7.4':
-    hash: db40333633d9d72af119430b703aa1dcef55884c9a42785b3d6a5da09e6537e9
+    hash: 1ac089ce35a291681c38da7f256a317bd32826517df08bc9c0d760629677ae2f
     path: patches/@credo-ts__openid4vc@0.7.4.patch
   '@digitalcredentials/jsonld-signatures@12.0.1':
     hash: b6795fac7c1fb2fb169e67693c7501127eaaa6cc047079a09b3813b63910e8cf
@@ -134,7 +142,7 @@ importers:
         version: 0.7.4(@openwallet-foundation/askar-shared@0.6.0)(typescript@5.9.3)
       '@credo-ts/core':
         specifier: 'catalog:'
-        version: 0.7.4(patch_hash=81f9979af246191445ea21d1fd6fdf19558a7daa3d76e6926ca0c4949f17340b)(typescript@5.9.3)
+        version: 0.7.4(patch_hash=75f78c510dc4a9bf2253550c9e25e5095a294c75758f4d28b9b4c541408ed463)(typescript@5.9.3)
       '@credo-ts/react-native':
         specifier: 'catalog:'
         version: 0.7.4(expo-crypto@15.0.8(expo@53.0.20(@babel/core@7.29.13)(graphql@15.8.0)(react-native@0.88.1(@babel/core@7.29.13)(@react-native-community/cli@10.2.4(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.0.0))(react@19.0.0)))(react-native-fs@2.20.0(react-native@0.88.1(@babel/core@7.29.13)(@react-native-community/cli@10.2.4(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.0.0)))(react-native-get-random-values@1.11.0(react-native@0.88.1(@babel/core@7.29.13)(@react-native-community/cli@10.2.4(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.0.0)))(react-native@0.88.1(@babel/core@7.29.13)(@react-native-community/cli@10.2.4(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.0.0))(typescript@5.9.3)
@@ -171,13 +179,13 @@ importers:
         version: 0.7.4(@openwallet-foundation/askar-shared@0.6.0)(typescript@5.9.3)
       '@credo-ts/core':
         specifier: 'catalog:'
-        version: 0.7.4(patch_hash=81f9979af246191445ea21d1fd6fdf19558a7daa3d76e6926ca0c4949f17340b)(typescript@5.9.3)
+        version: 0.7.4(patch_hash=75f78c510dc4a9bf2253550c9e25e5095a294c75758f4d28b9b4c541408ed463)(typescript@5.9.3)
       '@credo-ts/didcomm':
         specifier: 'catalog:'
         version: 0.7.4(patch_hash=0e72a8e222f2368bfce43b0ddb24e2fff36479131fb035a093e6b69e5dc5e14b)(typescript@5.9.3)
       '@credo-ts/didcomm-push-notifications':
         specifier: 'catalog:'
-        version: 0.0.4-alpha-20261026124349(@credo-ts/core@0.7.4(patch_hash=81f9979af246191445ea21d1fd6fdf19558a7daa3d76e6926ca0c4949f17340b)(typescript@5.9.3))(@credo-ts/didcomm@0.7.4(patch_hash=0e72a8e222f2368bfce43b0ddb24e2fff36479131fb035a093e6b69e5dc5e14b)(typescript@5.9.3))
+        version: 0.0.4-alpha-20261026124349(@credo-ts/core@0.7.4(patch_hash=75f78c510dc4a9bf2253550c9e25e5095a294c75758f4d28b9b4c541408ed463)(typescript@5.9.3))(@credo-ts/didcomm@0.7.4(patch_hash=0e72a8e222f2368bfce43b0ddb24e2fff36479131fb035a093e6b69e5dc5e14b)(typescript@5.9.3))
       '@credo-ts/indy-vdr':
         specifier: 'catalog:'
         version: 0.7.4(@hyperledger/anoncreds-shared@0.4.0)(@hyperledger/indy-vdr-shared@0.3.0)(typescript@5.9.3)
@@ -226,10 +234,10 @@ importers:
         version: link:../core
       '@credo-ts/core':
         specifier: 'catalog:'
-        version: 0.7.4(patch_hash=81f9979af246191445ea21d1fd6fdf19558a7daa3d76e6926ca0c4949f17340b)(typescript@5.9.3)
+        version: 0.7.4(patch_hash=75f78c510dc4a9bf2253550c9e25e5095a294c75758f4d28b9b4c541408ed463)(typescript@5.9.3)
       '@credo-ts/openid4vc':
         specifier: 'catalog:'
-        version: 0.7.4(patch_hash=db40333633d9d72af119430b703aa1dcef55884c9a42785b3d6a5da09e6537e9)(typescript@5.9.3)
+        version: 0.7.4(patch_hash=1ac089ce35a291681c38da7f256a317bd32826517df08bc9c0d760629677ae2f)(typescript@5.9.3)
       '@owf/mdoc':
         specifier: ^0.8.1
         version: 0.8.3
@@ -249,6 +257,15 @@ importers:
         specifier: 'catalog:'
         version: 7.8.2
     devDependencies:
+      '@credo-ts/askar':
+        specifier: 'catalog:'
+        version: 0.7.4(@openwallet-foundation/askar-shared@0.6.0)(typescript@5.9.3)
+      '@credo-ts/node':
+        specifier: 'catalog:'
+        version: 0.7.4(typescript@5.9.3)
+      '@openwallet-foundation/askar-nodejs':
+        specifier: 'catalog:'
+        version: 0.6.0
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.0
@@ -1017,6 +1034,10 @@ packages:
     peerDependencies:
       '@hyperledger/indy-vdr-shared': ^0.3.0
 
+  '@credo-ts/node@0.7.4':
+    resolution: {integrity: sha512-QpWkZnpP2XW4cUhWjFGzVdM615vXAzx8VX6eK3X/nRksbFfBuk3dRXQq6ivZgAsRK1qUmjcUkmwV8XFNvuiDHw==}
+    engines: {node: '>=20.19'}
+
   '@credo-ts/openid4vc@0.7.4':
     resolution: {integrity: sha512-DDv+Ah5sCK2IX+B4dBDbd5RaFR0jOGUXJcqp7nZh/XnqmrWcK5H14dZ4bxzCGUcXOFIhLmL8eu+dos/Ge+Vziw==}
 
@@ -1326,6 +1347,10 @@ packages:
 
   '@openid4vc/utils@0.6.0':
     resolution: {integrity: sha512-oowl3vQf0yMxaQe96fZjLfAcqjzkxl/A8N2Z9GkXqnQUd17RAEnDpnzq9/MkRasf6x9co5fkKMYIkEn8ApIjQw==}
+
+  '@openwallet-foundation/askar-nodejs@0.6.0':
+    resolution: {integrity: sha512-PNIftXrE64oxjPaq4c8QEZCuhf21jpeMqjwPwDPZsfUnx1DlVIWYQQIJI2ZPAaXl2EUs6ldNqrwHMjVUC4xW+Q==}
+    engines: {node: '>= 18'}
 
   '@openwallet-foundation/askar-react-native@0.6.0':
     resolution: {integrity: sha512-cXyRuWKtslUEPx3LCUYTWox7xs8eomhLTkuvq4TAPXxxXzoZHZWuljXfMCKKCbmiaGEuxOeyYiNuDkIsFzGFOg==}
@@ -1797,6 +1822,7 @@ packages:
 
   '@sphereon/kmp-mdoc-core@0.2.0-SNAPSHOT.26':
     resolution: {integrity: sha512-QXJ6R8ENiZV2rPMbn06cw5JKwqUYN1kzVRbYfONqE1PEXx1noQ4md7uxr2zSczi0ubKkNcbyYDNtIMTZIhGzmQ==}
+    bundledDependencies: []
 
   '@sphereon/pex-models@2.3.2':
     resolution: {integrity: sha512-foFxfLkRwcn/MOp/eht46Q7wsvpQGlO7aowowIIb5Tz9u97kYZ2kz6K2h2ODxWuv5CRA7Q0MY8XUBGE2lfOhOQ==}
@@ -1863,6 +1889,9 @@ packages:
 
   '@types/node@20.19.30':
     resolution: {integrity: sha512-WJtwWJu7UdlvzEAUm484QNg5eAoq5QR08KDNx7g45Usrs2NtOPiX8ugDqmKdXkyL03rBqU5dYNYVQetEpBHq2g==}
+
+  '@types/node@20.19.43':
+    resolution: {integrity: sha512-6oYBAi5ikg4Pl+kGsoYtawUMBT2zZMCvPNF7pVLnHZfd1zf38DRiWn/gT01RYCdUqkv7Fhr+C9ot4/tb+2sVvA==}
 
   '@types/node@26.5.0':
     resolution: {integrity: sha512-dVSGpriSoCgz8WnDNTuSSuSv1PC/ALXihO4ulRZt7Md8k9mlbdin3lGOcDE8SnWOgf513ByWlXd7BK4azmyg/A==}
@@ -2815,6 +2844,7 @@ packages:
 
   fontfaceobserver@2.3.0:
     resolution: {integrity: sha512-6FPvD/IVyT4ZlNe7Wcn5Fb/4ChigpucKYSvD6a+0iMoLn2inpo711eyIcKjmDtE5XNcgAkSH9uN/nfAeZzHEfg==}
+    deprecated: No longer maintained. All modern browsers support the CSS Font Loading API (document.fonts and FontFace); use that instead.
 
   foreground-child@3.3.1:
     resolution: {integrity: sha512-gIXjKqtFuWEgzFRJA9WCQeSJLZDjgJUOMCMzxtvFq/37KojM1BFGufqsCy0r4qSQmYLsZYMeyRqzIWOMup03sw==}
@@ -3176,6 +3206,9 @@ packages:
   kleur@3.0.3:
     resolution: {integrity: sha512-eTIzlVOSUR+JxdDFepEYcBMtZ9Qqdef+rnzWdRZuMbOywu5tO2w2N7rqjoANZ5k9vywhL6Br1VRjUIgTQx4E8w==}
     engines: {node: '>=6'}
+
+  koffi@2.16.4:
+    resolution: {integrity: sha512-EE31wJCADvsUntlzrbWvSh9Eii6hRJRWYSREWqWnKT+f3j0PWt7cFp7Gzb6FKtEk/yBIJu/HxfzfDl+FcDp1Sg==}
 
   ky@1.14.1:
     resolution: {integrity: sha512-hYje4L9JCmpEQBtudo+v52X5X8tgWXUYyPcxKSuxQNboqufecl9VMWjGiucAFH060AwPXHZuH+WB2rrqfkmafw==}
@@ -3896,6 +3929,10 @@ packages:
   rdf-canonize@3.4.0:
     resolution: {integrity: sha512-fUeWjrkOO0t1rg7B2fdyDTvngj+9RlUyL92vOdiB7c0FPguWVsniIMjEtHH+meLBO9rzkUlUzBVXgWrjI8P9LA==}
     engines: {node: '>=12'}
+
+  rdf-canonize@5.0.0:
+    resolution: {integrity: sha512-g8OUrgMXAR9ys/ZuJVfBr05sPPoMA7nHIVs8VEvg9QwM5W4GR2qSFEEHjsyHF1eWlBaf8Ev40WNjQFQ+nJTO3w==}
+    engines: {node: '>=18'}
 
   react-devtools-core@6.1.5:
     resolution: {integrity: sha512-ePrwPfxAnB+7hgnEr8vpKxL9cmnp7F322t8oqcPshbIQQhDKgFDW4tjhF2wjVbdXF9O/nyuy3sQWd9JGpiLPvA==}
@@ -5640,7 +5677,7 @@ snapshots:
   '@credo-ts/anoncreds@0.7.4(@hyperledger/anoncreds-shared@0.4.0)(typescript@5.9.3)':
     dependencies:
       '@astronautlabs/jsonpath': 1.1.2
-      '@credo-ts/core': 0.7.4(patch_hash=81f9979af246191445ea21d1fd6fdf19558a7daa3d76e6926ca0c4949f17340b)(typescript@5.9.3)
+      '@credo-ts/core': 0.7.4(patch_hash=75f78c510dc4a9bf2253550c9e25e5095a294c75758f4d28b9b4c541408ed463)(typescript@5.9.3)
       '@credo-ts/didcomm': 0.7.4(patch_hash=0e72a8e222f2368bfce43b0ddb24e2fff36479131fb035a093e6b69e5dc5e14b)(typescript@5.9.3)
       '@hyperledger/anoncreds-shared': 0.4.0
       '@sphereon/pex-models': 2.3.2
@@ -5654,8 +5691,8 @@ snapshots:
 
   '@credo-ts/askar@0.7.4(@openwallet-foundation/askar-shared@0.6.0)(typescript@5.9.3)':
     dependencies:
-      '@credo-ts/core': 0.7.4(patch_hash=81f9979af246191445ea21d1fd6fdf19558a7daa3d76e6926ca0c4949f17340b)(typescript@5.9.3)
-      '@noble/curves': 2.0.1
+      '@credo-ts/core': 0.7.4(patch_hash=75f78c510dc4a9bf2253550c9e25e5095a294c75758f4d28b9b4c541408ed463)(typescript@5.9.3)
+      '@noble/curves': 2.4.0
       '@openwallet-foundation/askar-shared': 0.6.0
       '@panva/hpke-noble': 1.1.8(hpke@1.1.8)
       class-transformer: 0.5.1
@@ -5668,7 +5705,7 @@ snapshots:
       - supports-color
       - typescript
 
-  '@credo-ts/core@0.7.4(patch_hash=81f9979af246191445ea21d1fd6fdf19558a7daa3d76e6926ca0c4949f17340b)(typescript@5.9.3)':
+  '@credo-ts/core@0.7.4(patch_hash=75f78c510dc4a9bf2253550c9e25e5095a294c75758f4d28b9b4c541408ed463)(typescript@5.9.3)':
     dependencies:
       '@animo-id/pex': 6.1.1
       '@astronautlabs/jsonpath': 1.1.2
@@ -5704,6 +5741,7 @@ snapshots:
       lru_map: 0.4.1
       make-error: 1.3.6
       object-inspect: 1.13.4
+      rdf-canonize: 5.0.0
       reflect-metadata: 0.2.2
       rxjs: 7.8.2
       tsyringe: 4.10.0
@@ -5717,16 +5755,16 @@ snapshots:
       - supports-color
       - typescript
 
-  '@credo-ts/didcomm-push-notifications@0.0.4-alpha-20261026124349(@credo-ts/core@0.7.4(patch_hash=81f9979af246191445ea21d1fd6fdf19558a7daa3d76e6926ca0c4949f17340b)(typescript@5.9.3))(@credo-ts/didcomm@0.7.4(patch_hash=0e72a8e222f2368bfce43b0ddb24e2fff36479131fb035a093e6b69e5dc5e14b)(typescript@5.9.3))':
+  '@credo-ts/didcomm-push-notifications@0.0.4-alpha-20261026124349(@credo-ts/core@0.7.4(patch_hash=75f78c510dc4a9bf2253550c9e25e5095a294c75758f4d28b9b4c541408ed463)(typescript@5.9.3))(@credo-ts/didcomm@0.7.4(patch_hash=0e72a8e222f2368bfce43b0ddb24e2fff36479131fb035a093e6b69e5dc5e14b)(typescript@5.9.3))':
     dependencies:
-      '@credo-ts/core': 0.7.4(patch_hash=81f9979af246191445ea21d1fd6fdf19558a7daa3d76e6926ca0c4949f17340b)(typescript@5.9.3)
+      '@credo-ts/core': 0.7.4(patch_hash=75f78c510dc4a9bf2253550c9e25e5095a294c75758f4d28b9b4c541408ed463)(typescript@5.9.3)
       '@credo-ts/didcomm': 0.7.4(patch_hash=0e72a8e222f2368bfce43b0ddb24e2fff36479131fb035a093e6b69e5dc5e14b)(typescript@5.9.3)
       class-transformer: 0.5.1
       class-validator: 0.14.3
 
   '@credo-ts/didcomm@0.7.4(patch_hash=0e72a8e222f2368bfce43b0ddb24e2fff36479131fb035a093e6b69e5dc5e14b)(typescript@5.9.3)':
     dependencies:
-      '@credo-ts/core': 0.7.4(patch_hash=81f9979af246191445ea21d1fd6fdf19558a7daa3d76e6926ca0c4949f17340b)(typescript@5.9.3)
+      '@credo-ts/core': 0.7.4(patch_hash=75f78c510dc4a9bf2253550c9e25e5095a294c75758f4d28b9b4c541408ed463)(typescript@5.9.3)
       class-transformer: 0.5.1
       class-validator: 0.14.3
       luxon: 3.7.2
@@ -5740,7 +5778,7 @@ snapshots:
   '@credo-ts/indy-vdr@0.7.4(@hyperledger/anoncreds-shared@0.4.0)(@hyperledger/indy-vdr-shared@0.3.0)(typescript@5.9.3)':
     dependencies:
       '@credo-ts/anoncreds': 0.7.4(@hyperledger/anoncreds-shared@0.4.0)(typescript@5.9.3)
-      '@credo-ts/core': 0.7.4(patch_hash=81f9979af246191445ea21d1fd6fdf19558a7daa3d76e6926ca0c4949f17340b)(typescript@5.9.3)
+      '@credo-ts/core': 0.7.4(patch_hash=75f78c510dc4a9bf2253550c9e25e5095a294c75758f4d28b9b4c541408ed463)(typescript@5.9.3)
       '@hyperledger/indy-vdr-shared': 0.3.0
     transitivePeerDependencies:
       - '@hyperledger/anoncreds-shared'
@@ -5748,9 +5786,27 @@ snapshots:
       - supports-color
       - typescript
 
-  '@credo-ts/openid4vc@0.7.4(patch_hash=db40333633d9d72af119430b703aa1dcef55884c9a42785b3d6a5da09e6537e9)(typescript@5.9.3)':
+  '@credo-ts/node@0.7.4(typescript@5.9.3)':
     dependencies:
-      '@credo-ts/core': 0.7.4(patch_hash=81f9979af246191445ea21d1fd6fdf19558a7daa3d76e6926ca0c4949f17340b)(typescript@5.9.3)
+      '@credo-ts/core': 0.7.4(patch_hash=75f78c510dc4a9bf2253550c9e25e5095a294c75758f4d28b9b4c541408ed463)(typescript@5.9.3)
+      '@credo-ts/didcomm': 0.7.4(patch_hash=0e72a8e222f2368bfce43b0ddb24e2fff36479131fb035a093e6b69e5dc5e14b)(typescript@5.9.3)
+      '@types/express': 5.0.6
+      '@types/node': 20.19.43
+      '@types/ws': 8.18.1
+      express: 5.2.1
+      hpke: 1.1.8
+      rxjs: 7.8.2
+      ws: 8.23.0
+    transitivePeerDependencies:
+      - bufferutil
+      - encoding
+      - supports-color
+      - typescript
+      - utf-8-validate
+
+  '@credo-ts/openid4vc@0.7.4(patch_hash=1ac089ce35a291681c38da7f256a317bd32826517df08bc9c0d760629677ae2f)(typescript@5.9.3)':
+    dependencies:
+      '@credo-ts/core': 0.7.4(patch_hash=75f78c510dc4a9bf2253550c9e25e5095a294c75758f4d28b9b4c541408ed463)(typescript@5.9.3)
       '@openid4vc/oauth2': 0.6.0
       '@openid4vc/openid4vci': 0.6.0
       '@openid4vc/openid4vp': 0.6.0
@@ -5767,7 +5823,7 @@ snapshots:
 
   '@credo-ts/question-answer@0.7.4(typescript@5.9.3)':
     dependencies:
-      '@credo-ts/core': 0.7.4(patch_hash=81f9979af246191445ea21d1fd6fdf19558a7daa3d76e6926ca0c4949f17340b)(typescript@5.9.3)
+      '@credo-ts/core': 0.7.4(patch_hash=75f78c510dc4a9bf2253550c9e25e5095a294c75758f4d28b9b4c541408ed463)(typescript@5.9.3)
       '@credo-ts/didcomm': 0.7.4(patch_hash=0e72a8e222f2368bfce43b0ddb24e2fff36479131fb035a093e6b69e5dc5e14b)(typescript@5.9.3)
       class-transformer: 0.5.1
       class-validator: 0.14.3
@@ -5779,7 +5835,7 @@ snapshots:
 
   '@credo-ts/react-native@0.7.4(expo-crypto@15.0.8(expo@53.0.20(@babel/core@7.29.13)(graphql@15.8.0)(react-native@0.88.1(@babel/core@7.29.13)(@react-native-community/cli@10.2.4(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.0.0))(react@19.0.0)))(react-native-fs@2.20.0(react-native@0.88.1(@babel/core@7.29.13)(@react-native-community/cli@10.2.4(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.0.0)))(react-native-get-random-values@1.11.0(react-native@0.88.1(@babel/core@7.29.13)(@react-native-community/cli@10.2.4(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.0.0)))(react-native@0.88.1(@babel/core@7.29.13)(@react-native-community/cli@10.2.4(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.0.0))(typescript@5.9.3)':
     dependencies:
-      '@credo-ts/core': 0.7.4(patch_hash=81f9979af246191445ea21d1fd6fdf19558a7daa3d76e6926ca0c4949f17340b)(typescript@5.9.3)
+      '@credo-ts/core': 0.7.4(patch_hash=75f78c510dc4a9bf2253550c9e25e5095a294c75758f4d28b9b4c541408ed463)(typescript@5.9.3)
       events: 3.3.0
       expo-crypto: 15.0.8(expo@53.0.20(@babel/core@7.29.13)(graphql@15.8.0)(react-native@0.88.1(@babel/core@7.29.13)(@react-native-community/cli@10.2.4(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.0.0))(react@19.0.0))
       react-native: 0.88.1(@babel/core@7.29.13)(@react-native-community/cli@10.2.4(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.0.0)
@@ -6363,6 +6419,11 @@ snapshots:
       buffer: 6.0.3
       zod: 4.6.7
       zod-validation-error: 5.0.0(zod@4.6.7)
+
+  '@openwallet-foundation/askar-nodejs@0.6.0':
+    dependencies:
+      '@openwallet-foundation/askar-shared': 0.6.0
+      koffi: 2.16.4
 
   '@openwallet-foundation/askar-react-native@0.6.0(react-native@0.88.1(@babel/core@7.29.13)(@react-native-community/cli@10.2.4(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.0.0))(react@19.0.0)':
     dependencies:
@@ -7151,6 +7212,10 @@ snapshots:
   '@types/jsesc@2.5.1': {}
 
   '@types/node@20.19.30':
+    dependencies:
+      undici-types: 6.21.0
+
+  '@types/node@20.19.43':
     dependencies:
       undici-types: 6.21.0
 
@@ -8559,6 +8624,8 @@ snapshots:
 
   kleur@3.0.3: {}
 
+  koffi@2.16.4: {}
+
   ky@1.14.1: {}
 
   lan-network@0.1.7: {}
@@ -9527,6 +9594,10 @@ snapshots:
       strip-json-comments: 2.0.1
 
   rdf-canonize@3.4.0:
+    dependencies:
+      setimmediate: 1.0.5
+
+  rdf-canonize@5.0.0:
     dependencies:
       setimmediate: 1.0.5
 

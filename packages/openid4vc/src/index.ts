@@ -1,4 +1,4 @@
-import { GenericRecord, MdocRecord, SdJwtVcRecord, W3cCredentialRecord } from '@credo-ts/core'
+import { GenericRecord, MdocRecord, SdJwtVcRecord, W3cCredentialRecord, W3cV2CredentialRecord } from '@credo-ts/core'
 import {
   OpenId4VciAuthorizationFlow,
   OpenId4VciRequestTokenResponse,
@@ -44,4 +44,5 @@ export {
   OpenId4VciTxCode,
   SdJwtVcRecord,
   W3cCredentialRecord,
+  W3cV2CredentialRecord,
 }

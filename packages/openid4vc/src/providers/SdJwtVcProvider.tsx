@@ -3,7 +3,7 @@ import { type Agent, SdJwtVcRecord } from '@credo-ts/core'
 import type { PropsWithChildren } from 'react'
 import { createContext, useContext, useEffect, useState } from 'react'
 
-export { SdJwtVc, SdJwtVcRecord } from '@credo-ts/core'
+export { type SdJwtVc, SdJwtVcRecord } from '@credo-ts/core'
 
 type SdJwtVcRecordState = {
   sdJwtVcRecords: Array<SdJwtVcRecord>
