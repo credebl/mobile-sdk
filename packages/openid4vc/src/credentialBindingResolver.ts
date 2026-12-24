@@ -296,14 +296,19 @@ async function createNewKeyBinding(
   { pidSchemes, requestBatch }: Pick<CredentialBindingResolverOptions, 'pidSchemes' | 'requestBatch'>
 ) {
   const kms = agentContext.resolve(Kms.KeyManagementApi)
-  let didMethod: 'key' | 'jwk' | undefined =
-    supportsAllDidMethods || supportedDidMethods?.includes('did:jwk')
+  // An mdoc can only be bound to a key, which is also allowed when the issuer lists no binding methods at all
+  const isMsoMdoc = credentialFormat === OpenId4VciCredentialFormatProfile.MsoMdoc
+  const supportsKeyBinding = supportsJwk || (isMsoMdoc && !supportsAllDidMethods && !supportedDidMethods)
+
+  let didMethod: 'key' | 'jwk' | undefined = isMsoMdoc
+    ? undefined
+    : supportsAllDidMethods || supportedDidMethods?.includes('did:jwk')
       ? 'jwk'
       : supportedDidMethods?.includes('did:key')
         ? 'key'
         : undefined
 
-  if (!supportedDidMethods && !supportsJwk) {
+  if (!isMsoMdoc && !supportedDidMethods && !supportsJwk) {
     didMethod = 'key'
   }
 
@@ -389,7 +394,7 @@ async function createNewKeyBinding(
   }
 
   if (
-    supportsJwk &&
+    supportsKeyBinding &&
     (credentialFormat === OpenId4VciCredentialFormatProfile.SdJwtVc ||
       credentialFormat === OpenId4VciCredentialFormatProfile.SdJwtDc ||
       credentialFormat === OpenId4VciCredentialFormatProfile.MsoMdoc ||

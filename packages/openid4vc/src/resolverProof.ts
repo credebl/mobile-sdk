@@ -4,7 +4,7 @@ import {
   type DcqlQueryResult,
   type DifPexCredentialsForRequest,
   type DifPresentationExchangeDefinitionV2,
-  MdocNameSpaces,
+  type MdocNameSpaces,
 } from '@credo-ts/core'
 import {
   type FormattedSubmission,
@@ -15,6 +15,12 @@ import {
   getCredentialForDisplay,
   getDisclosedAttributePathArrays,
 } from './display'
+
+/** Every disclosed element, also when its value is `false`, or a date or bytes, which have no attribute paths of their own. */
+const getDisclosedMdocElementPaths = (namespaces: MdocNameSpaces) =>
+  Object.entries(namespaces).flatMap(([namespace, elements]) =>
+    Object.keys(elements).map((element) => [namespace, element])
+  )
 
 export type NonEmptyArray<T> = [T, ...T[]]
 
@@ -64,6 +70,16 @@ export function formatDifPexCredentialsForRequest(
                   attributes,
                   metadata,
                   paths: getDisclosedAttributePathArrays(attributes, 2),
+                }
+              } else if (verifiableCredential.claimFormat === ClaimFormat.MsoMdoc) {
+                // Credo already limited the payload to the requested elements
+                const namespaces = verifiableCredential.disclosedPayload
+                disclosed = {
+                  ...getAttributesAndMetadataForMdocPayload(
+                    namespaces,
+                    verifiableCredential.credentialRecord.firstCredential
+                  ),
+                  paths: getDisclosedMdocElementPaths(namespaces),
                 }
               } else {
                 disclosed = {
@@ -168,7 +184,7 @@ export function formatDcqlCredentialsForRequest(dcqlQueryResult: DcqlQueryResult
           const namespaces = validMatch.claims.valid_claim_sets[0].output as MdocNameSpaces
           disclosed = {
             ...getAttributesAndMetadataForMdocPayload(namespaces, validMatch.record.firstCredential),
-            paths: getDisclosedAttributePathArrays(namespaces, 2),
+            paths: getDisclosedMdocElementPaths(namespaces),
           }
         } else {
           // All paths disclosed for W3C

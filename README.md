@@ -26,7 +26,7 @@ compatible with the Credo version of the SDK.
 
 | SDK | Credo | `askar-react-native` | `anoncreds-react-native` ¹ | `indy-vdr-react-native` ¹ | React Native (iOS) | React Native with DIDComm (iOS) |
 |---|---|---|---|---|---|---|
-| 2.3.1, 2.3.2 | 0.7.5 | 0.6.1 | 0.4.1 | 0.3.0 | >= 0.76, < 0.87 | >= 0.76, < 0.84 |
+| 2.3.1 to 2.3.3 | 0.7.5 | 0.6.1 | 0.4.1 | 0.3.0 | >= 0.76, < 0.87 | >= 0.76, < 0.84 |
 | 2.3.0 | 0.7.4 | 0.6.0 | 0.4.0 | 0.3.0 | >= 0.76, < 0.84 | >= 0.76, < 0.84 |
 | 2.2.0, 2.2.1 | 0.7.0 | 0.6.0 | 0.4.0 | 0.3.0 | >= 0.76, < 0.84 | >= 0.76, < 0.84 |
 | 2.1.0 to 2.1.2 | 0.6.2 | 0.4.3 | 0.3.4 | 0.2.3 | >= 0.76, < 0.84 | >= 0.76, < 0.84 |
@@ -39,7 +39,7 @@ The upper limits come from the native bindings on iOS. React Native 0.84 removes
 need to load, and 0.87 removes the class they are compiled with. They apply to older releases too, although those
 declare `>=0.76`.
 
-React Native and Expo versions with SDK 2.3.1 and 2.3.2:
+React Native and Expo versions with SDK 2.3.1 to 2.3.3:
 
 | React Native | Expo SDK | core, openid4vc | didcomm | Checked on an iOS simulator |
 |---|---|---|---|---|

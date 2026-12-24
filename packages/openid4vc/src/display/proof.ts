@@ -92,18 +92,19 @@ export function getDisclosedAttributePathArrays(
   let attributePaths: string[][] = []
 
   for (const [key, value] of Object.entries(payload)) {
-    if (!value) continue
+    // Values such as `false`, `0` and `null` are disclosed as well
+    if (value === undefined) continue
 
     // TODO: handle arrays
     const newPath = [...prefix, key]
-    if (value && typeof value === 'object' && maxDepth !== 0) {
+    if (value && typeof value === 'object' && maxDepth !== 0 && Object.keys(value).length > 0) {
       // If the value is a nested object, recurse
       attributePaths = [
         ...attributePaths,
         ...getDisclosedAttributePathArrays(value, maxDepth !== undefined ? maxDepth - 1 : undefined, newPath),
       ]
     } else {
-      // If the value is a primitive or maxDepth is reached, add the key to the list
+      // If the value is a primitive or empty, or maxDepth is reached, add the key to the list
       attributePaths.push(newPath)
     }
   }
