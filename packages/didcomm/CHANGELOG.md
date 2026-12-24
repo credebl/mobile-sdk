@@ -1,5 +1,16 @@
 # @credebl/ssi-mobile-didcomm
 
+## 2.3.2
+
+### Patch Changes
+
+- f320414: Fix the published type declarations and type exports:
+  
+  - Apps that type check without `skipLibCheck` no longer get errors from the declarations of the SDK. These now use the React types of the app instead of a bundled copy.
+  - Types of Credo, such as `KeyDidCreateOptions` and `AnonCredsProof`, are exported as types only. Strict ESM loaders, such as Node.js and Bun, refused to load the packages because of them.
+- Updated dependencies [f320414]
+  - @credebl/ssi-mobile-core@2.3.2
+
 ## 2.3.1
 
 ### Patch Changes
