@@ -28,7 +28,7 @@ import { IndyVdrAnonCredsRegistry, IndyVdrModule, type IndyVdrPoolConfig } from 
 import { QuestionAnswerModule } from '@credo-ts/question-answer'
 import { anoncreds } from '@hyperledger/anoncreds-react-native'
 import { indyVdr } from '@hyperledger/indy-vdr-react-native'
-import { PropsWithChildren } from 'react'
+import type { PropsWithChildren, ReactElement } from 'react'
 import { BasicMessagesApi } from './basicMessages'
 import { ConnectionsApi } from './connections'
 import { CredentialsApi } from './credentials'
@@ -169,7 +169,7 @@ export class DidCommSDK implements MobileSDKModule {
     return getDidCommModules(this.configuration)
   }
 
-  public static DidCommProvider({ agent, children }: PropsWithChildren<{ agent: Agent }>) {
+  public static DidCommProvider({ agent, children }: PropsWithChildren<{ agent: Agent }>): ReactElement {
     return (
       <ConnectionProvider agent={agent}>
         <CredentialProvider agent={agent}>

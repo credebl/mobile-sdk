@@ -33,7 +33,7 @@ import {
 import { KmsCreateKeyOptions, KmsCreateKeyType, KmsSignOptions, KmsVerifyOptions } from '@credo-ts/core/kms'
 import { agentDependencies } from '@credo-ts/react-native'
 import { askar } from '@openwallet-foundation/askar-react-native'
-import type { PropsWithChildren } from 'react'
+import type { PropsWithChildren, ReactElement } from 'react'
 import { useMobileSDK } from './contexts'
 import {
   buildCredentialTagQuery,
@@ -164,7 +164,7 @@ export class MobileSDK<T extends Record<string, MobileSDKModule> = Record<string
     return this.agent
   }
 
-  public static AppProvider({ children }: PropsWithChildren) {
+  public static AppProvider({ children }: PropsWithChildren): ReactElement {
     const { sdk } = useMobileSDK()
 
     if (!sdk?.agent) {

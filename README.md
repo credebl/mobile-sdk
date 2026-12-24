@@ -12,6 +12,9 @@ The CREDEBL Mobile SDK is a React Native SDK for adding **Self-Sovereign Identit
 | [`@credebl/ssi-mobile-didcomm`](./packages/didcomm/README.md) | DIDComm protocol — connections, credentials, proofs, messaging | [![npm](https://img.shields.io/npm/v/@credebl/ssi-mobile-didcomm.svg)](https://npmjs.com/package/@credebl/ssi-mobile-didcomm) |
 | [`@credebl/ssi-mobile-openid4vc`](./packages/openid4vc/README.md) | OpenID4VC — credential issuance and presentation via QR/deep link | [![npm](https://img.shields.io/npm/v/@credebl/ssi-mobile-openid4vc.svg)](https://npmjs.com/package/@credebl/ssi-mobile-openid4vc) |
 
+> **`@credebl/digilocker-mobile` has moved.** It is no longer part of this repository: it lives in `sovio-id/wallet-sdk`,
+> with its git history, and is published as `@sovio-id/digilocker-mobile`. Install that package instead.
+
 ---
 
 ## Prerequisites

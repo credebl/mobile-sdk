@@ -32,7 +32,7 @@ import {
   preAuthorizedCodeGrantIdentifier,
 } from '@credo-ts/openid4vc'
 import { DeviceRequest, type DocRequest, type IssuerSigned, type IssuerSignedItem } from '@owf/mdoc'
-import type { PropsWithChildren } from 'react'
+import type { PropsWithChildren, ReactElement } from 'react'
 import { Platform } from 'react-native'
 import { getScopesForCredentialConfigurationIds } from './authorization'
 import {
@@ -171,7 +171,7 @@ export class OpenID4VCSDK implements MobileSDKModule {
     return getOpenid4VcModules(this.configuration)
   }
 
-  public static OpenIDProvider({ agent, children }: PropsWithChildren<{ agent: Agent }>) {
+  public static OpenIDProvider({ agent, children }: PropsWithChildren<{ agent: Agent }>): ReactElement {
     return (
       <SdJwtVcRecordProvider agent={agent}>
         <MdocRecordProvider agent={agent}>{children}</MdocRecordProvider>
