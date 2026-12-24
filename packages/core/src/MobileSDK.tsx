@@ -29,6 +29,8 @@ import {
   type TagValue,
   W3cCredentialRecord,
   W3cCredentialRepository,
+  W3cV2CredentialRecord,
+  W3cV2CredentialRepository,
 } from '@credo-ts/core'
 import { KmsCreateKeyOptions, KmsCreateKeyType, KmsSignOptions, KmsVerifyOptions } from '@credo-ts/core/kms'
 import { agentDependencies } from '@credo-ts/react-native'
@@ -56,6 +58,7 @@ export type WithBackend<T> = T & {
 export enum CredentialRecord {
   SdJwt = 'sd-jwt',
   Mdoc = 'mdoc',
+  /** W3C credentials of both data models: `W3cCredentialRecord` (1.1) and `W3cV2CredentialRecord` (2.0). */
   W3c = 'w3c',
 }
 const getCoreModules = (
@@ -241,17 +244,24 @@ export class MobileSDK<T extends Record<string, MobileSDKModule> = Record<string
     } else if (format === CredentialRecord.Mdoc) {
       await agent.mdoc.deleteById(id)
     } else if (format === CredentialRecord.W3c) {
-      await agent.w3cCredentials.deleteById(id)
-      return
+      // Both data models share this format, so look up which repository holds the record
+      const isV2 =
+        (await agent.dependencyManager.resolve(W3cV2CredentialRepository).findById(agent.context, id)) !== null
+      if (isV2) await agent.w3cV2Credentials.deleteById(id)
+      else await agent.w3cCredentials.deleteById(id)
     } else {
       throw new Error('Credential format not supported')
     }
   }
 
-  public async storeOpenIdCredential(cred: W3cCredentialRecord | SdJwtVcRecord | MdocRecord): Promise<void> {
+  public async storeOpenIdCredential(
+    cred: W3cCredentialRecord | W3cV2CredentialRecord | SdJwtVcRecord | MdocRecord
+  ): Promise<void> {
     const agent = this.assertAndGetAgent()
     if (cred instanceof W3cCredentialRecord) {
       await agent.dependencyManager.resolve(W3cCredentialRepository).save(agent.context, cred)
+    } else if (cred instanceof W3cV2CredentialRecord) {
+      await agent.dependencyManager.resolve(W3cV2CredentialRepository).save(agent.context, cred)
     } else if (cred instanceof SdJwtVcRecord) {
       await agent.dependencyManager.resolve(SdJwtVcRepository).save(agent.context, cred)
     } else if (cred instanceof MdocRecord) {
@@ -264,19 +274,23 @@ export class MobileSDK<T extends Record<string, MobileSDKModule> = Record<string
   private getRepositories(
     agent: Agent,
     format?: CredentialRecord
-  ): (SdJwtVcRepository | MdocRepository | W3cCredentialRepository)[] {
+  ): (SdJwtVcRepository | MdocRepository | W3cCredentialRepository | W3cV2CredentialRepository)[] {
     if (format === CredentialRecord.SdJwt) {
       return [agent.dependencyManager.resolve(SdJwtVcRepository)]
     } else if (format === CredentialRecord.Mdoc) {
       return [agent.dependencyManager.resolve(MdocRepository)]
     } else if (format === CredentialRecord.W3c) {
-      return [agent.dependencyManager.resolve(W3cCredentialRepository)]
+      return [
+        agent.dependencyManager.resolve(W3cCredentialRepository),
+        agent.dependencyManager.resolve(W3cV2CredentialRepository),
+      ]
     }
 
     return [
       agent.dependencyManager.resolve(SdJwtVcRepository),
       agent.dependencyManager.resolve(MdocRepository),
       agent.dependencyManager.resolve(W3cCredentialRepository),
+      agent.dependencyManager.resolve(W3cV2CredentialRepository),
     ]
   }
 
@@ -309,6 +323,8 @@ export class MobileSDK<T extends Record<string, MobileSDKModule> = Record<string
 
         if (repository instanceof W3cCredentialRepository) {
           await repository.update(agent.context, credRecord as W3cCredentialRecord)
+        } else if (repository instanceof W3cV2CredentialRepository) {
+          await repository.update(agent.context, credRecord as W3cV2CredentialRecord)
         } else if (repository instanceof SdJwtVcRepository) {
           await repository.update(agent.context, credRecord as SdJwtVcRecord)
         } else if (repository instanceof MdocRepository) {

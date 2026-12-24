@@ -1,4 +1,5 @@
 import {
+  asArray,
   ClaimFormat,
   JsonTransformer,
   Kms,
@@ -148,8 +149,15 @@ export interface CredentialForDisplay {
   attributes: Record<string, unknown>
   rawAttributes: Record<string, unknown>
   metadata: CredentialMetadata
-  claimFormat: ClaimFormat.SdJwtDc | ClaimFormat.MsoMdoc | ClaimFormat.JwtVc | ClaimFormat.LdpVc
-  record: W3cCredentialRecord | MdocRecord | SdJwtVcRecord
+  claimFormat:
+    | ClaimFormat.SdJwtDc
+    | ClaimFormat.MsoMdoc
+    | ClaimFormat.JwtVc
+    | ClaimFormat.LdpVc
+    | ClaimFormat.JwtW3cVc
+    | ClaimFormat.SdJwtW3cVc
+    | ClaimFormat.DiVc
+  record: W3cCredentialRecord | W3cV2CredentialRecord | MdocRecord | SdJwtVcRecord
 
   category: CredentialCategoryMetadata | null
   hasRefreshToken: boolean
@@ -179,8 +187,15 @@ export interface CredentialForDisplay {
   attributes: Record<string, unknown>
   rawAttributes: Record<string, unknown>
   metadata: CredentialMetadata
-  claimFormat: ClaimFormat.SdJwtDc | ClaimFormat.MsoMdoc | ClaimFormat.JwtVc | ClaimFormat.LdpVc
-  record: W3cCredentialRecord | MdocRecord | SdJwtVcRecord
+  claimFormat:
+    | ClaimFormat.SdJwtDc
+    | ClaimFormat.MsoMdoc
+    | ClaimFormat.JwtVc
+    | ClaimFormat.LdpVc
+    | ClaimFormat.JwtW3cVc
+    | ClaimFormat.SdJwtW3cVc
+    | ClaimFormat.DiVc
+  record: W3cCredentialRecord | W3cV2CredentialRecord | MdocRecord | SdJwtVcRecord
 
   category: CredentialCategoryMetadata | null
   hasRefreshToken: boolean
@@ -274,6 +289,21 @@ export function processIssuerDisplay(
   }
 }
 
+/**
+ * Picks the value for the locale from a VCDM 2.0 name or description: a string, or one or more language value objects,
+ * as JSON (`@value`) or as parsed by Credo (`value`).
+ */
+function getLocalizedValue(value: unknown, preferredLocale?: string): string | undefined {
+  if (typeof value === 'string') return value
+  if (typeof value !== 'object' || value === null) return undefined
+
+  const values = (asArray(value) as Array<Record<string, string | undefined>>).map((entry) => ({
+    lang: entry['@language'] ?? entry.language,
+    value: entry['@value'] ?? entry.value,
+  }))
+  return findDisplay(values, preferredLocale)?.value
+}
+
 function getW3cIssuerDisplay(
   credential: W3cCredentialJson | W3cV2JsonCredential,
   openId4VcMetadata?: OpenId4VcCredentialMetadata | null
@@ -324,7 +354,7 @@ function getW3cIssuerDisplay(
 
   // Issuer name from JFF
   if (!issuerDisplay.name) {
-    issuerDisplay.name = issuerJson?.name
+    issuerDisplay.name = getLocalizedValue(issuerJson?.name)
   }
 
   // Last fallback: use issuer id from openid4vc
@@ -508,7 +538,7 @@ export function getCredentialForDisplayId(
   if (credentialRecord instanceof SdJwtVcRecord) {
     return `sd-jwt-vc-${credentialRecord.id}`
   }
-  if (credentialRecord instanceof W3cCredentialRecord) {
+  if (credentialRecord instanceof W3cCredentialRecord || credentialRecord instanceof W3cV2CredentialRecord) {
     return `w3c-credential-${credentialRecord.id}`
   }
   if (credentialRecord instanceof MdocRecord) {
@@ -626,6 +656,51 @@ export function getCredentialForDisplay(
         validFrom: new Date(credentialRecord.firstCredential.issuanceDate).toISOString(),
       },
       claimFormat: credentialRecord.firstCredential.claimFormat,
+      record: credentialRecord,
+      category: credentialCategoryMetadata,
+      hasRefreshToken,
+    }
+  }
+  if (credentialRecord instanceof W3cV2CredentialRecord) {
+    const { claimFormat, resolvedCredential } = credentialRecord.firstCredential
+    const credential = resolvedCredential.toJSON()
+    const types = asArray(credential.type)
+
+    const openId4VcMetadata = getOpenId4VcCredentialMetadata(credentialRecord)
+    const issuerDisplay = getW3cIssuerDisplay(credential, openId4VcMetadata)
+    const credentialDisplay = getW3cCredentialDisplay(
+      {
+        ...credential,
+        type: types,
+        // Names and descriptions can be language value objects in VCDM 2.0
+        name: getLocalizedValue(resolvedCredential.name, preferredLocale),
+      } as unknown as W3cCredentialJson,
+      openId4VcMetadata
+    )
+
+    // FIXME: support credential with multiple subjects
+    const credentialAttributes = (asArray(credential.credentialSubject)[0] ?? {}) as Record<string, unknown>
+
+    return {
+      id: credentialForDisplayId,
+      createdAt: credentialRecord.createdAt,
+      display: {
+        ...credentialDisplay,
+        description:
+          credentialDisplay.description ?? getLocalizedValue(resolvedCredential.description, preferredLocale),
+        issuer: issuerDisplay,
+      },
+      attributes: credentialAttributes,
+      rawAttributes: credentialAttributes,
+      metadata: {
+        holder: resolvedCredential.credentialSubjectIds[0],
+        issuer: resolvedCredential.issuerId,
+        type: types[types.length - 1],
+        // VCDM 2.0 has no issuance date, and both validity dates are optional
+        validFrom: resolvedCredential.validFrom ? new Date(resolvedCredential.validFrom).toISOString() : undefined,
+        validUntil: resolvedCredential.validUntil ? new Date(resolvedCredential.validUntil).toISOString() : undefined,
+      },
+      claimFormat,
       record: credentialRecord,
       category: credentialCategoryMetadata,
       hasRefreshToken,

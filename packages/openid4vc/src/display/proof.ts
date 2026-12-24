@@ -261,6 +261,16 @@ export function getSelectedCredentialsForRequest(
             useMode: CredentialMultiInstanceUseMode.NewOrFirst,
           },
         ]
+      } else if (matchWithRecord.record.type === 'W3cV2CredentialRecord') {
+        credentials[credentialQueryId] = [
+          {
+            claimFormat: matchWithRecord.record.firstCredential.claimFormat,
+            credentialRecord: matchWithRecord.record,
+            disclosedPayload: matchWithRecord.claims.valid_claim_sets[0].output as JsonObject,
+            useMode: CredentialMultiInstanceUseMode.NewOrFirst,
+            // Data Integrity credentials (`di_vc`) are added in the patch to Credo, but not in its types
+          } as DcqlCredentialsForRequest[string][number],
+        ]
       }
     }
   }

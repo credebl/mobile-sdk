@@ -61,7 +61,7 @@ export function extractOpenId4VcCredentialMetadata(
  * Gets the OpenId4Vc credential metadata from the given credential record.
  */
 export function getOpenId4VcCredentialMetadata(
-  credentialRecord: W3cCredentialRecord | SdJwtVcRecord | MdocRecord
+  credentialRecord: W3cCredentialRecord | W3cV2CredentialRecord | SdJwtVcRecord | MdocRecord
 ): OpenId4VcCredentialMetadata | null {
   const recordMetadata: OpenId4VcCredentialMetadata | null =
     credentialRecord.metadata.get(openId4VcCredentialMetadataKey)

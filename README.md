@@ -279,6 +279,10 @@ yarn add @credebl/ssi-mobile-openid4vc
 
 See the [`@credebl/ssi-mobile-openid4vc` README](./packages/openid4vc/README.md) for setup and API reference.
 
+> For W3C VCDM 2.0 credentials with Data Integrity proofs, your app must apply the Credo patches of this repository and
+> install `rdf-canonize` 5. For `did:web` issuers, it must add the `did:web` resolver. See
+> [VCDM 2.0 credentials with Data Integrity proofs](./packages/openid4vc/README.md#vcdm-20-credentials-with-data-integrity-proofs).
+
 ---
 
 ## Further Reading

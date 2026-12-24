@@ -208,6 +208,22 @@ console.log(result.didDocument)
 
 ---
 
+The SDK registers only the `did:key` and `did:jwk` resolvers. To verify credentials from a `did:web` issuer, or to use
+a `did:web` holder DID, add the resolver in the `dids` option when you initialize the SDK:
+
+```tsx
+import { MobileSDK, WebDidResolver } from '@credebl/ssi-mobile-core'
+
+await MobileSDK.initializeSDK({
+  // agentConfig, askarConfig, modules
+  dids: { resolvers: [new WebDidResolver()] },
+})
+```
+
+Without it, credentials from a `did:web` issuer fail verification when they are received.
+
+---
+
 #### `sdk.addTagToDid({ did, tag, tagValue })`
 
 Attach a custom tag to a DID record so you can look it up later.
@@ -240,14 +256,17 @@ await sdk.deleteCredential({
 })
 ```
 
+`CredentialRecord.W3c` covers both W3C data models: `W3cCredentialRecord` (VCDM 1.1) and `W3cV2CredentialRecord`
+(VCDM 2.0). This also holds for `setTagsToCredential`, `getCredentialsByTag` and `getCredentials`.
+
 ---
 
-#### `sdk.storeOpenIdCredential(credential: W3cCredentialRecord | SdJwtVcRecord | MdocRecord)`
+#### `sdk.storeOpenIdCredential(credential: W3cCredentialRecord | W3cV2CredentialRecord | SdJwtVcRecord | MdocRecord)`
 
 Manually store a credential record received via OpenID4VC.
 
 ```tsx
-// credential is a W3cCredentialRecord, SdJwtVcRecord, or MdocRecord
+// credential is a W3cCredentialRecord, W3cV2CredentialRecord, SdJwtVcRecord, or MdocRecord
 await sdk.storeOpenIdCredential(credential)
 ```
 
@@ -504,7 +523,7 @@ These hooks give real-time reactive access to credentials stored in the wallet. 
 
 #### `useW3cCredentialRecords()`
 
-Subscribe to all W3C credential records.
+Subscribe to all W3C VCDM 1.1 credential records. VCDM 2.0 records have their own hook, `useW3cV2CredentialRecords`.
 
 ```tsx
 import { useW3cCredentialRecords } from '@credebl/ssi-mobile-core'
@@ -516,6 +535,25 @@ const { w3cCredentialRecords, isLoading } = useW3cCredentialRecords()
 
 ```tsx
 const record = useW3cCredentialRecordById('record-id')
+```
+
+---
+
+#### `useW3cV2CredentialRecords()`
+
+Subscribe to all W3C VCDM 2.0 credential records. Its provider, `W3cV2CredentialRecordProvider`, is part of
+`CredentialsProvider`.
+
+```tsx
+import { useW3cV2CredentialRecords } from '@credebl/ssi-mobile-core'
+
+const { w3cV2CredentialRecords, isLoading } = useW3cV2CredentialRecords()
+```
+
+#### `useW3cV2CredentialRecordById(id)`
+
+```tsx
+const record = useW3cV2CredentialRecordById('record-id')
 ```
 
 ---

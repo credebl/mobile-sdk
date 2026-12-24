@@ -1,4 +1,10 @@
-import { ClaimFormat, SdJwtVcRecord, type VerifiableCredential, W3cCredentialRecord } from '@credo-ts/core'
+import {
+  ClaimFormat,
+  SdJwtVcRecord,
+  type VerifiableCredential,
+  W3cCredentialRecord,
+  W3cV2CredentialRecord,
+} from '@credo-ts/core'
 
 export function encodeCredential(credential: VerifiableCredential): Record<string, unknown> | string {
   return credential.encoded
@@ -25,6 +31,14 @@ export function credentialRecordFromCredential(credential: VerifiableCredential)
       ],
       tags: {},
     })
+  }
+
+  if (
+    credential.claimFormat === ClaimFormat.DiVc ||
+    credential.claimFormat === ClaimFormat.JwtW3cVc ||
+    credential.claimFormat === ClaimFormat.SdJwtW3cVc
+  ) {
+    return W3cV2CredentialRecord.fromCredential(credential)
   }
 
   return new W3cCredentialRecord({
