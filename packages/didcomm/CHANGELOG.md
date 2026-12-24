@@ -1,5 +1,24 @@
 # @credebl/ssi-mobile-didcomm
 
+## 2.3.1
+
+### Patch Changes
+
+- 08e4e84: Update Credo to 0.7.5, and limit `@owf/mdoc` to `>=0.8.1 <0.8.3` like Credo does, so that only one version of `@owf/cose` is installed.
+  
+  Apps must update their own `@credo-ts` packages to 0.7.5 and replace the 0.7.4 patches with the ones for 0.7.5.
+- a0f8e74: Fix a syntax error in the published type declarations: `MobileSDK.AppProvider`, `DidCommSDK.DidCommProvider` and `OpenID4VCSDK.OpenIDProvider` had the return type `(void 0).Element`. They now return `ReactElement`.
+  
+  `@credebl/digilocker-mobile` is no longer released from this repository. It has moved to `sovio-id/wallet-sdk` and is published as `@sovio-id/digilocker-mobile`: install that package instead.
+- 31cd8d9: Correct the supported React Native versions, which are limited by the native bindings on iOS: `>=0.76 <0.87` for the core and openid4vc packages, and `>=0.76 <0.84` for didcomm.
+  
+  `@openwallet-foundation/askar-react-native` 0.6.1 and `@hyperledger/anoncreds-react-native` 0.4.1 are now required. Update them in your app: with the previous versions, apps on React Native 0.84 and later stop at startup.
+- Updated dependencies [08e4e84]
+- Updated dependencies [a0f8e74]
+- Updated dependencies [31cd8d9]
+- Updated dependencies [b673195]
+  - @credebl/ssi-mobile-core@2.3.1
+
 ## 2.3.0
 
 ### Minor Changes
