@@ -19,7 +19,7 @@ const stubs = {
   'expo-image': 'export const Image = {}',
   'expo-image-manipulator': 'export const ImageManipulator = {}; export const SaveFormat = {}',
   '@animo-id/expo-digital-credentials-api':
-    'export const registerCredentials = async () => {}; export const sendResponse = () => {}; export const sendErrorResponse = () => {}',
+    'export const registrations = []; export const registerCredentials = async (options) => { registrations.push(options) }; export const sendResponse = () => {}; export const sendErrorResponse = () => {}',
   '@openwallet-foundation/askar-react-native': `export { askar } from '@openwallet-foundation/askar-nodejs'`,
   '@credo-ts/react-native': `
     import { agentDependencies as nodeDependencies, NodeFileSystem } from '@credo-ts/node'
