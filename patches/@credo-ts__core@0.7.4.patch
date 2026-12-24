@@ -1,8 +1,17 @@
 diff --git a/build/modules/dcql/DcqlService.mjs b/build/modules/dcql/DcqlService.mjs
-index 15b71d37cf29b67e9dfbf261b8cb02111993475b..f3fa190013361a143830fa6f7b4e2c92102795e3 100644
+index 15b71d37cf29b67e9dfbf261b8cb02111993475b..21ff782bccd49374c9df35ee1e8bb0b25a937659 100644
 --- a/build/modules/dcql/DcqlService.mjs
 +++ b/build/modules/dcql/DcqlService.mjs
-@@ -80,7 +80,7 @@ let DcqlService = class DcqlService {
+@@ -15,6 +15,8 @@ import { W3cPresentation } from "../vc/models/presentation/W3cPresentation.mjs";
+ import { W3cV2Credential } from "../vc/models/credential/W3cV2Credential.mjs";
+ import { W3cV2JwtVerifiableCredential } from "../vc/jwt-vc/W3cV2JwtVerifiableCredential.mjs";
+ import { W3cV2SdJwtVerifiableCredential } from "../vc/sd-jwt-vc/W3cV2SdJwtVerifiableCredential.mjs";
++import { W3cV2DataIntegrityVerifiableCredential } from "../vc/data-integrity/W3cV2DataIntegrityVerifiableCredential.mjs";
++import { Ed25519PublicJwk } from "../kms/jwk/kty/okp/Ed25519PublicJwk.mjs";
+ import { W3cV2EnvelopedVerifiableCredential } from "../vc/models/credential/W3cV2EnvelopedVerifiableCredential.mjs";
+ import { W3cV2Presentation } from "../vc/models/presentation/W3cV2Presentation.mjs";
+ import { applyDisclosuresForPaths, buildDisclosureFrameForPayload, buildPresentationFrameForPaths, getClaimPathsForDcqlClaimSet } from "../sd-jwt-vc/disclosureFrame.mjs";
+@@ -80,9 +82,11 @@ let DcqlService = class DcqlService {
  		if (formats.has("ldp_vc")) {
  			const w3cRecords = await w3cCredentialRepository.findByQuery(agentContext, {
  				claimFormat: "ldp_vc",
@@ -10,8 +19,116 @@ index 15b71d37cf29b67e9dfbf261b8cb02111993475b..f3fa190013361a143830fa6f7b4e2c92
 +				$or: dcqlQuery.credentials.flatMap((c) => c.format === "ldp_vc" ? c.meta.type_values : []).map((typeValues) => ({ expandedTypes: typeValues }))
  			});
  			allRecords.push(...w3cRecords);
++			const w3cV2DiRecords = await agentContext.dependencyManager.resolve(W3cV2CredentialRepository).findByQuery(agentContext, { claimFormat: "di_vc" });
++			allRecords.push(...w3cV2DiRecords);
  		}
-@@ -617,11 +617,20 @@ let DcqlService = class DcqlService {
+ 		if (dcqlQuery.credentials.filter((credentialQuery) => credentialQuery.format === "vc+sd-jwt" && !!credentialQuery.meta && "type_values" in credentialQuery.meta).length > 0) {
+ 			const w3cV2Records = await agentContext.dependencyManager.resolve(W3cV2CredentialRepository).findByQuery(agentContext, {
+@@ -160,6 +164,20 @@ let DcqlService = class DcqlService {
+ 				type: vc.type
+ 			};
+ 		}
++		if (presentation.claimFormat === "di_vp") {
++			const entries = presentation.securedPresentation.verifiableCredential;
++			const firstEntry = Array.isArray(entries) ? entries[0] : entries;
++			if (!firstEntry || typeof firstEntry !== "object") throw new DcqlError("Expected an embedded Data Integrity credential for ldp_vc presentation claim extraction");
++			const credential = W3cV2DataIntegrityVerifiableCredential.fromObject(firstEntry);
++			const expandedTypes = await agentContext.dependencyManager.resolve(W3cJsonLdCredentialService).getExpandedTypesForJsonLdDocument(agentContext, credential.securedCredential);
++			return {
++				cryptographic_holder_binding: hasHolderBinding(void 0, credential.resolvedCredential.credentialSubjectIds),
++				credential_format: "ldp_vc",
++				authority: void 0,
++				claims: credential.resolvedCredential.toJSON(),
++				type: [...new Set([...expandedTypes, ...asArray(credential.resolvedCredential.type)])]
++			};
++		}
+ 		if (presentation.claimFormat === "ldp_vp") {
+ 			const vc = Array.isArray(presentation.verifiableCredential) ? presentation.verifiableCredential[0] : presentation.verifiableCredential;
+ 			const expandedTypes = await agentContext.dependencyManager.resolve(W3cJsonLdCredentialService).getExpandedTypesForCredential(agentContext, vc);
+@@ -188,6 +206,16 @@ let DcqlService = class DcqlService {
+ 		const credentialRecords = await this.queryCredentialsForDcqlQuery(agentContext, dcqlQuery);
+ 		const credentialRecordsWithFormatDuplicates = [];
+ 		const parsedQuery = DcqlQuery.parse(dcqlQuery);
++		const expandedDiTypesByRecordId = /* @__PURE__ */ new Map();
++		for (const record of credentialRecords) if (record.type === "W3cV2CredentialRecord" && record.firstCredential.claimFormat === "di_vc") {
++			// A context that cannot be loaded must not prevent other credentials from matching: match on the unexpanded types
++			try {
++				const expandedTypes = await agentContext.dependencyManager.resolve(W3cJsonLdCredentialService).getExpandedTypesForJsonLdDocument(agentContext, record.firstCredential.securedCredential);
++				expandedDiTypesByRecordId.set(record.id, expandedTypes);
++			} catch (error) {
++				agentContext.config.logger.warn(`Unable to expand the types of W3cV2CredentialRecord '${record.id}'`, { error });
++			}
++		}
+ 		const dcqlCredentials = credentialRecords.flatMap((record) => {
+ 			if (record.type === "MdocRecord") {
+ 				credentialRecordsWithFormatDuplicates.push(record);
+@@ -253,6 +281,17 @@ let DcqlService = class DcqlService {
+ 					cryptographic_holder_binding: hasHolderBinding(void 0, firstCredential.credentialSubjectIds)
+ 				};
+ 			}
++			if (record.type === "W3cV2CredentialRecord" && record.firstCredential.claimFormat === "di_vc") {
++				credentialRecordsWithFormatDuplicates.push(record);
++				const firstCredential = record.firstCredential;
++				return {
++					credential_format: "ldp_vc",
++					authority: void 0,
++					type: [...new Set([...expandedDiTypesByRecordId.get(record.id) ?? [], ...asArray(firstCredential.resolvedCredential.type)])],
++					claims: firstCredential.resolvedCredential.toJSON(),
++					cryptographic_holder_binding: hasHolderBinding(void 0, firstCredential.resolvedCredential.credentialSubjectIds)
++				};
++			}
+ 			if (record.type === "W3cV2CredentialRecord") {
+ 				credentialRecordsWithFormatDuplicates.push(record);
+ 				const firstCredential = record.firstCredential;
+@@ -385,7 +424,11 @@ let DcqlService = class DcqlService {
+ 		};
+ 		if (validCredential.record.type === "W3cV2CredentialRecord") {
+ 			const claimFormat = validCredential.record.firstCredential.claimFormat;
+-			if (claimFormat === "di_vc") throw new DcqlError("DCQL credential selection does not support W3C V2 Data Integrity credentials yet");
++			if (claimFormat === "di_vc") return {
++				claimFormat,
++				credentialRecord: validCredential.record,
++				disclosedPayload: validCredential.claims.valid_claim_sets[0].output
++			};
+ 			if (claimFormat === "vc+sd-jwt") return {
+ 				claimFormat,
+ 				credentialRecord: validCredential.record,
+@@ -564,6 +607,27 @@ let DcqlService = class DcqlService {
+ 				});
+ 				encodedCreatedPresentation = signedPresentation.encoded;
+ 				createdPresentation = signedPresentation;
++			} else if (presentationToCreate.claimFormat === "di_vp") {
++				const diCredential = presentationToCreate.credentialRecord.firstCredential;
++				if (!(diCredential instanceof W3cV2DataIntegrityVerifiableCredential)) throw new DcqlError("Expected a Data Integrity credential for di_vp presentation creation");
++				const subjectId = diCredential.resolvedCredential.credentialSubjectIds[0];
++				if (!subjectId) throw new DcqlError("Cannot create presentation for credentials without subject id");
++				const verificationMethod = await this.getVerificationMethodForSubjectId(agentContext, subjectId);
++				const w3cV2CredentialService = agentContext.resolve(W3cV2CredentialService);
++				const w3cV2Presentation = new W3cV2Presentation({
++					holder: verificationMethod.controller,
++					verifiableCredential: [diCredential.securedCredential]
++				});
++				const signedPresentation = await w3cV2CredentialService.signPresentation(agentContext, {
++					format: "di_vp",
++					presentation: w3cV2Presentation,
++					verificationMethod: verificationMethod.id,
++					cryptosuite: this.getCryptosuiteForVerificationMethod(verificationMethod),
++					challenge,
++					domain
++				});
++				encodedCreatedPresentation = signedPresentation.securedPresentation;
++				createdPresentation = signedPresentation;
+ 			} else if (presentationToCreate.claimFormat === "vp+sd-jwt") {
+ 				const presentationFrame = this.getPresentationFrame(presentationToCreate.credentialRecord.firstCredential.encoded, presentationToCreate);
+ 				if (!domain) throw new DcqlError("Missing domain property for creating SdJwtVc presentation.");
+@@ -614,14 +678,27 @@ let DcqlService = class DcqlService {
+ 		const [verificationMethod] = didDocument.findVerificationMethodsByPurpose(["authentication"]);
+ 		return verificationMethod;
+ 	}
++	getCryptosuiteForVerificationMethod(verificationMethod) {
++		if (getPublicJwkFromVerificationMethod(verificationMethod).is(Ed25519PublicJwk)) return "eddsa-jcs-2022";
++		throw new DcqlError(`No Data Integrity cryptosuite available for the holder key of verification method '${verificationMethod.id}'. Only Ed25519 keys are supported.`);
++	}
  	getProofTypeForLdpVc(agentContext, verificationMethod) {
  		const signatureSuiteRegistry = agentContext.dependencyManager.resolve(SignatureSuiteRegistry);
  		const publicJwk = getPublicJwkFromVerificationMethod(verificationMethod);
@@ -33,6 +150,24 @@ index 15b71d37cf29b67e9dfbf261b8cb02111993475b..f3fa190013361a143830fa6f7b4e2c92
  DcqlService = __decorate([injectable()], DcqlService);
  /**
  * A credential is bound to its holder through a key (`cnf`) or its subject. Verifying a presentation
+diff --git a/build/modules/dcql/utils/DcqlPresentationsToCreate.mjs b/build/modules/dcql/utils/DcqlPresentationsToCreate.mjs
+index d78c9605fcbc6e41e6500ed7aa3306c4df7619a5..4f1a2d2ef7fef322bc427adf24e49f0ca7e37a3c 100644
+--- a/build/modules/dcql/utils/DcqlPresentationsToCreate.mjs
++++ b/build/modules/dcql/utils/DcqlPresentationsToCreate.mjs
+@@ -42,6 +42,13 @@ function dcqlGetPresentationsToCreate(credentialsForInputDescriptor) {
+ 					disclosedPayload: match.disclosedPayload
+ 				};
+ 				break;
++			case "di_vc":
++				presentationToCreate = {
++					claimFormat: "di_vp",
++					credentialRecord: match.credentialRecord,
++					disclosedPayload: match.disclosedPayload
++				};
++				break;
+ 			case "vc+sd-jwt":
+ 				presentationToCreate = {
+ 					claimFormat: "vp+sd-jwt",
 diff --git a/build/modules/dif-presentation-exchange/DifPresentationExchangeService.mjs b/build/modules/dif-presentation-exchange/DifPresentationExchangeService.mjs
 index 3367607190fc33c7a1e45d964a3dd1473a216c82..716e2c814a8fbc4577996b58d18da15facc7f14a 100644
 --- a/build/modules/dif-presentation-exchange/DifPresentationExchangeService.mjs
@@ -62,6 +197,21 @@ index 3367607190fc33c7a1e45d964a3dd1473a216c82..716e2c814a8fbc4577996b58d18da15f
  DifPresentationExchangeService = __decorate([injectable(), __decorateMetadata("design:paramtypes", [typeof W3cCredentialService === "undefined" ? Object : W3cCredentialService])], DifPresentationExchangeService);
  //#endregion
  export { DifPresentationExchangeService };
+diff --git a/build/modules/vc/linked-data-proofs/W3cJsonLdCredentialService.mjs b/build/modules/vc/linked-data-proofs/W3cJsonLdCredentialService.mjs
+index 435a344b3b230dd038d0483641861e207a01103f..d10194cf9bd66d7d55b60f99fbeb51c5d1059d31 100644
+--- a/build/modules/vc/linked-data-proofs/W3cJsonLdCredentialService.mjs
++++ b/build/modules/vc/linked-data-proofs/W3cJsonLdCredentialService.mjs
+@@ -205,6 +205,10 @@ let W3cJsonLdCredentialService = class W3cJsonLdCredentialService {
+ 	getVerificationMethodTypesByProofType(proofType) {
+ 		return this.getSigningSuiteInfo(proofType).verificationMethodTypes;
+ 	}
++	async getExpandedTypesForJsonLdDocument(agentContext, document) {
++		const [expanded] = await jsonld_default.expand(document, { documentLoader: this.jsonLdModuleConfig.documentLoader(agentContext) });
++		return asArray(expanded?.["@type"] ?? []);
++	}
+ 	async getExpandedTypesForCredential(agentContext, credential) {
+ 		const expandedTypes = (await jsonld_default.expand(JsonTransformer.toJSON(credential), { documentLoader: this.jsonLdModuleConfig.documentLoader(agentContext) }))[0]["@type"];
+ 		return asArray(expandedTypes);
 diff --git a/build/modules/vc/models/credential/W3cCredential.mjs b/build/modules/vc/models/credential/W3cCredential.mjs
 index 5d004479dd086c7616abfe9ecfae98cf610c6998..1ac877e5523f0f82d59273bfd490aa4285737462 100644
 --- a/build/modules/vc/models/credential/W3cCredential.mjs
@@ -93,6 +243,289 @@ index e408f1046a325f40838d3d4c7caa0ce5947766a8..737f7c661e8a25270243614548ee79fa
  			this.context = options.context ?? ["https://www.w3.org/2018/credentials/v1"];
  			this.type = options.type ?? ["VerifiablePresentation"];
  			this.verifiableCredential = options.verifiableCredential;
+diff --git a/build/modules/w3c-di/W3cDataIntegrityModule.mjs b/build/modules/w3c-di/W3cDataIntegrityModule.mjs
+index cb4794d148445e96506ca663b6c25dc7acc190d7..d63d7d530cce934045d268fc474743b376706142 100644
+--- a/build/modules/w3c-di/W3cDataIntegrityModule.mjs
++++ b/build/modules/w3c-di/W3cDataIntegrityModule.mjs
+@@ -3,6 +3,7 @@ import __decorate from "../../_virtual/_@oxc-project_runtime@0.151.0/helpers/esm
+ import { Ed25519PublicJwk } from "../kms/jwk/kty/okp/Ed25519PublicJwk.mjs";
+ import "../kms/jwk/index.mjs";
+ import { EddsaJcs2022Cryptosuite } from "./cryptosuites/eddsa-jcs-2022/EddsaJcs2022Cryptosuite.mjs";
++import { EddsaRdfc2022Cryptosuite } from "./cryptosuites/eddsa-rdfc-2022/EddsaRdfc2022Cryptosuite.mjs";
+ import { W3cDataIntegrityCryptosuiteToken } from "./cryptosuites/types.mjs";
+ import { W3cDataIntegrityCryptosuiteRegistry } from "./W3cDataIntegrityCryptosuiteRegistry.mjs";
+ import { W3cDataIntegrityProofService } from "./W3cDataIntegrityProofService.mjs";
+@@ -20,6 +21,11 @@ let W3cDataIntegrityModule = class W3cDataIntegrityModule {
+ 			cryptosuite: "eddsa-jcs-2022",
+ 			supportedPublicJwkTypes: [Ed25519PublicJwk]
+ 		});
++		dependencyManager.registerInstance(W3cDataIntegrityCryptosuiteToken, {
++			cryptosuiteClass: EddsaRdfc2022Cryptosuite,
++			cryptosuite: "eddsa-rdfc-2022",
++			supportedPublicJwkTypes: [Ed25519PublicJwk]
++		});
+ 	}
+ };
+ W3cDataIntegrityModule = __decorate([injectable()], W3cDataIntegrityModule);
+diff --git a/build/modules/w3c-di/cryptosuites/RdfcCryptosuite.mjs b/build/modules/w3c-di/cryptosuites/RdfcCryptosuite.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..aaade0677ea2be54a6f4b5c160e3df18f72b0efa
+--- /dev/null
++++ b/build/modules/w3c-di/cryptosuites/RdfcCryptosuite.mjs
+@@ -0,0 +1,119 @@
++import { TypedArrayEncoder } from "../../../utils/TypedArrayEncoder.mjs";
++import { Hasher } from "../../../crypto/hashes/Hasher.mjs";
++import { MultiBaseEncoder } from "../../../utils/MultiBaseEncoder.mjs";
++import "../../../utils/index.mjs";
++import { KeyManagementApi } from "../../kms/KeyManagementApi.mjs";
++import "../../kms/index.mjs";
++import "../../../crypto/index.mjs";
++import { isXsdDateTimeStamp } from "../proof-processing/iso8601Datetime.mjs";
++import { publicJwkFromVerificationMethodId, publicKeyIdFromVerificationMethodId } from "../proof-processing/keyUtils.mjs";
++import { W3cDataIntegrityProcessingError } from "../W3cDataIntegrityError.mjs";
++import { canonicalizeRdfc } from "../proof-processing/rdfc.mjs";
++//#region src/modules/w3c-di/cryptosuites/RdfcCryptosuite.ts
++/**
++* The processing shared by the RDF Dataset Canonicalization (RDFC-1.0) cryptosuites, such as `eddsa-rdfc-2022`.
++* A cryptosuite only defines the keys it supports and the hash, signature algorithm and signature length for a key.
++*
++* Unlike the JCS cryptosuites, the document and the proof configuration are JSON-LD: they are canonicalized as RDF
++* datasets, with the contexts loaded by the document loader of the JSON-LD module. The proof configuration takes the
++* `@context` of the document, and the proof itself carries no `@context`.
++*/
++var RdfcCryptosuite = class {
++	constructor(agentContext) {
++		this.agentContext = agentContext;
++		this.keyManagementApi = agentContext.dependencyManager.resolve(KeyManagementApi);
++	}
++	async createProof(unsecuredDocument, options) {
++		const proof = { ...options };
++		const proofConfig = await this.proofConfiguration(unsecuredDocument, options);
++		const transformedData = await this.transformation(unsecuredDocument, options);
++		const publicJwk = await publicJwkFromVerificationMethodId(this.agentContext, options.verificationMethod);
++		const hashData = this.hashing(transformedData, proofConfig, publicJwk);
++		const proofBytes = await this.proofSerialization(hashData, options, publicJwk);
++		const proofValue = MultiBaseEncoder.encode(proofBytes, "base58btc");
++		return {
++			...proof,
++			proofValue
++		};
++	}
++	async verifyProof(input) {
++		const { unsecuredDocument: securedDocument, proof } = input;
++		const unsecuredDocument = { ...securedDocument };
++		const { proofValue, ...proofOptions } = proof;
++		this.assertProofTypeAndCryptosuite(proofOptions, "https://w3id.org/security#PROOF_VERIFICATION_ERROR");
++		const proofBytes = MultiBaseEncoder.decode(proofValue).data;
++		const transformedData = await this.transformation(unsecuredDocument, proofOptions);
++		const proofConfig = await this.proofConfiguration(unsecuredDocument, proofOptions);
++		const publicJwk = await publicJwkFromVerificationMethodId(this.agentContext, proofOptions.verificationMethod);
++		this.getSupportedKeyParameters(publicJwk, "https://w3id.org/security#PROOF_VERIFICATION_ERROR");
++		const hashData = this.hashing(transformedData, proofConfig, publicJwk);
++		const verified = await this.proofVerification(hashData, proofBytes, proofOptions, publicJwk);
++		return {
++			verified,
++			verifiedDocument: verified ? unsecuredDocument : null
++		};
++	}
++	async transformation(unsecuredDocument, options) {
++		this.assertProofTypeAndCryptosuite(options, "https://w3id.org/security#PROOF_TRANSFORMATION_ERROR");
++		return await canonicalizeRdfc(this.agentContext, unsecuredDocument, "https://w3id.org/security#PROOF_TRANSFORMATION_ERROR");
++	}
++	hashing(transformedDocument, canonicalProofConfig, publicJwk) {
++		const { hashName } = this.getSupportedKeyParameters(publicJwk);
++		const proofConfigHash = Hasher.hash(TypedArrayEncoder.fromUtf8String(canonicalProofConfig), hashName);
++		const transformedDocumentHash = Hasher.hash(TypedArrayEncoder.fromUtf8String(transformedDocument), hashName);
++		const hashData = new Uint8Array(proofConfigHash.length + transformedDocumentHash.length);
++		hashData.set(proofConfigHash, 0);
++		hashData.set(transformedDocumentHash, proofConfigHash.length);
++		return hashData;
++	}
++	async proofConfiguration(unsecuredDocument, options) {
++		const { "@context": _proofContext, ...proofConfig } = { ...options };
++		this.assertProofTypeAndCryptosuite(options, "https://w3id.org/security#PROOF_GENERATION_ERROR");
++		const { created } = proofConfig;
++		if (created !== void 0 && (typeof created !== "string" || !isXsdDateTimeStamp(created))) {
++			const err = `Proof created must be a valid dateTimeStamp. Received '${String(created)}'`;
++			throw new W3cDataIntegrityProcessingError("https://w3id.org/security#PROOF_GENERATION_ERROR", err);
++		}
++		if (unsecuredDocument["@context"] !== void 0) proofConfig["@context"] = unsecuredDocument["@context"];
++		return await canonicalizeRdfc(this.agentContext, proofConfig, "https://w3id.org/security#PROOF_GENERATION_ERROR");
++	}
++	async proofSerialization(hashData, options, publicJwk) {
++		const { signatureAlgorithm, signatureLength } = this.getSupportedKeyParameters(publicJwk);
++		const keyId = await publicKeyIdFromVerificationMethodId(this.agentContext, options.verificationMethod);
++		const { signature: proofBytes } = await this.keyManagementApi.sign({
++			keyId,
++			algorithm: signatureAlgorithm,
++			data: hashData
++		});
++		if (proofBytes.length !== signatureLength) {
++			const err = `${signatureAlgorithm} signature must be exactly ${signatureLength} bytes, got ${proofBytes.length}`;
++			throw new W3cDataIntegrityProcessingError("https://w3id.org/security#PROOF_GENERATION_ERROR", err);
++		}
++		return proofBytes;
++	}
++	async proofVerification(hashData, proofBytes, _options, publicJwk) {
++		const { signatureAlgorithm, signatureLength } = this.getSupportedKeyParameters(publicJwk, "https://w3id.org/security#PROOF_VERIFICATION_ERROR");
++		if (proofBytes.length !== signatureLength) return false;
++		const { verified } = await this.keyManagementApi.verify({
++			key: { publicJwk: publicJwk.toJson() },
++			algorithm: signatureAlgorithm,
++			signature: proofBytes,
++			data: hashData
++		});
++		return verified;
++	}
++	getSupportedKeyParameters(publicJwk, errorCode = "https://w3id.org/security#PROOF_GENERATION_ERROR") {
++		const parameters = this.getKeyParameters(publicJwk);
++		if (parameters) return parameters;
++		const err = `The '${this.cryptosuite}' cryptosuite only supports ${this.supportedKeys} keys, found ${publicJwk.jwkTypeHumanDescription}`;
++		throw new W3cDataIntegrityProcessingError(errorCode, err);
++	}
++	assertProofTypeAndCryptosuite(options, errorCode) {
++		if (options.type !== "DataIntegrityProof" || options.cryptosuite !== this.cryptosuite) {
++			const err = `Proof type must be 'DataIntegrityProof' AND cryptosuite must be '${this.cryptosuite}'`;
++			throw new W3cDataIntegrityProcessingError(errorCode, err);
++		}
++	}
++};
++//#endregion
++export { RdfcCryptosuite };
+diff --git a/build/modules/w3c-di/cryptosuites/eddsa-jcs-2022/EddsaJcs2022Cryptosuite.mjs b/build/modules/w3c-di/cryptosuites/eddsa-jcs-2022/EddsaJcs2022Cryptosuite.mjs
+index 9b53775e1c9afb2bbb492156298d1d6a90b316ee..434316e7db28e68067aa0cdcb75a992f202d960e 100644
+--- a/build/modules/w3c-di/cryptosuites/eddsa-jcs-2022/EddsaJcs2022Cryptosuite.mjs
++++ b/build/modules/w3c-di/cryptosuites/eddsa-jcs-2022/EddsaJcs2022Cryptosuite.mjs
+@@ -51,7 +51,7 @@ var EddsaJcs2022Cryptosuite = class {
+ 		if ("@context" in proofOptions) {
+ 			const proofContext = asArray(proofOptions["@context"]);
+ 			const documentContext = asArray(unsecuredDocument["@context"]);
+-			if (!(documentContext.length >= proofContext.length && proofContext.every((value, index) => documentContext[index] === value))) return {
++			if (!(documentContext.length >= proofContext.length && proofContext.every((value, index) => this.canonicalizeJcsStrict(documentContext[index]) === this.canonicalizeJcsStrict(value)))) return {
+ 				verified: false,
+ 				verifiedDocument: null
+ 			};
+diff --git a/build/modules/w3c-di/cryptosuites/eddsa-rdfc-2022/EddsaRdfc2022Cryptosuite.mjs b/build/modules/w3c-di/cryptosuites/eddsa-rdfc-2022/EddsaRdfc2022Cryptosuite.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..9356d872a45fdc979842bb13f4f61a7c1df30cc3
+--- /dev/null
++++ b/build/modules/w3c-di/cryptosuites/eddsa-rdfc-2022/EddsaRdfc2022Cryptosuite.mjs
+@@ -0,0 +1,27 @@
++import { Ed25519PublicJwk } from "../../../kms/jwk/kty/okp/Ed25519PublicJwk.mjs";
++import "../../../kms/index.mjs";
++import { RdfcCryptosuite } from "../RdfcCryptosuite.mjs";
++//#region src/modules/w3c-di/cryptosuites/eddsa-rdfc-2022/EddsaRdfc2022Cryptosuite.ts
++const ED25519_PARAMETERS = {
++	hashName: "sha-256",
++	signatureAlgorithm: "EdDSA",
++	signatureLength: 64
++};
++/**
++* The `eddsa-rdfc-2022` cryptosuite from VC Data Integrity EdDSA Cryptosuites v1.0, for Ed25519 keys.
++*
++* The document and the proof configuration are canonicalized with RDF Dataset Canonicalization (RDFC-1.0), so every
++* term of the document must be defined by its `@context`.
++*/
++var EddsaRdfc2022Cryptosuite = class extends RdfcCryptosuite {
++	constructor(..._args) {
++		super(..._args);
++		this.cryptosuite = "eddsa-rdfc-2022";
++		this.supportedKeys = "Ed25519";
++	}
++	getKeyParameters(publicJwk) {
++		return publicJwk.is(Ed25519PublicJwk) ? ED25519_PARAMETERS : void 0;
++	}
++};
++//#endregion
++export { EddsaRdfc2022Cryptosuite };
+diff --git a/build/modules/w3c-di/proof-processing/rdfc.mjs b/build/modules/w3c-di/proof-processing/rdfc.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e132679a17142fc956aec4e2f7246e0e9b5dd96a
+--- /dev/null
++++ b/build/modules/w3c-di/proof-processing/rdfc.mjs
+@@ -0,0 +1,82 @@
++import { Hasher } from "../../../crypto/hashes/Hasher.mjs";
++import { TypedArrayEncoder } from "../../../utils/TypedArrayEncoder.mjs";
++import { W3cDataIntegrityProcessingError } from "../W3cDataIntegrityError.mjs";
++import jsonld_default from "../../vc/jsonld/jsonld.mjs";
++import { JsonLdModuleConfig } from "../../vc/jsonld/JsonLdModuleConfig.mjs";
++import rdfCanonize from "rdf-canonize";
++//#region src/modules/w3c-di/proof-processing/rdfc.ts
++/**
++* The SHA-256 message digest for rdf-canonize. Its own implementation needs `crypto.subtle`, which React Native does
++* not have.
++*/
++var Sha256MessageDigest = class {
++	constructor() {
++		this.content = "";
++	}
++	update(message) {
++		this.content += message;
++	}
++	async digest() {
++		return TypedArrayEncoder.toHex(Hasher.hash(this.content, "sha-256"));
++	}
++};
++/**
++* Converts a JSON-LD document to RDF, canonicalizes the dataset with the RDF Dataset Canonicalization algorithm
++* (RDFC-1.0) and serializes it as canonical N-Quads.
++*
++* Contexts are loaded with the document loader of the JSON-LD module, as for the Linked Data Proof suites.
++*
++* The JSON-LD processor converts the document to N-Quads, which rdf-canonize 5 then canonicalizes. The rdf-canonize
++* version of the JSON-LD processor on this release line implements URDNA2015, the draft of RDFC-1.0, which escapes
++* control characters in literals differently and so would produce other signatures for those documents.
++*
++* Processing fails, with an error of type `errorCode`, when:
++* - the JSON-LD processor would drop data, such as an undefined term or a relative IRI (safe mode), as VC Data
++*   Integrity v1.0 section 6.4 (Data Loss) requires;
++* - the dataset is poisoned, which RDFC-1.0 detects by bounding the work done to label blank nodes;
++* - a context cannot be loaded.
++*/
++async function canonicalizeRdfc(agentContext, document, errorCode) {
++	const documentLoader = (agentContext.dependencyManager.isRegistered(JsonLdModuleConfig, true) ? agentContext.dependencyManager.resolve(JsonLdModuleConfig) : new JsonLdModuleConfig()).documentLoader(agentContext);
++	try {
++		const nQuads = await jsonld_default.toRDF(document, {
++			format: "application/n-quads",
++			documentLoader,
++			safe: true,
++			base: null
++		});
++		if (typeof nQuads !== "string") throw new Error("Conversion to RDF did not produce N-Quads");
++		const canonicalDocument = await rdfCanonize.canonize(nQuads, {
++			algorithm: "RDFC-1.0",
++			inputFormat: "application/n-quads",
++			format: "application/n-quads",
++			maxWorkFactor: 1,
++			createMessageDigest: () => new Sha256MessageDigest()
++		});
++		if (typeof canonicalDocument !== "string") throw new Error("Canonicalization did not produce N-Quads");
++		return canonicalDocument;
++	} catch (error) {
++		throw new W3cDataIntegrityProcessingError(errorCode, "RDF Dataset Canonicalization (RDFC-1.0) of the document failed", describeCanonicalizationError(error));
++	}
++}
++const MAX_DETAIL_VALUE_LENGTH = 100;
++function describeCanonicalizationError(error) {
++	if (!(error instanceof Error)) return String(error);
++	const event = error.details?.event;
++	if (!event || typeof event.code !== "string") return error.message;
++	const message = typeof event.message === "string" ? `: ${event.message}` : "";
++	return `${error.message} (${event.code}${message})${describeEventDetails(event.details)}`;
++}
++/**
++* Names what JSON-LD processing would drop, such as the undefined term (`property`) or the relative IRI (`id`, `type`,
++* `object`), so the context that has to define it can be found.
++*/
++function describeEventDetails(details) {
++	if (!details) return "";
++	const values = Object.entries(details).filter((entry) => typeof entry[1] === "string").map(([key, value]) => {
++		return `${key} '${value.length > MAX_DETAIL_VALUE_LENGTH ? `${value.slice(0, MAX_DETAIL_VALUE_LENGTH)}…` : value}'`;
++	});
++	return values.length > 0 ? ` [${values.join(", ")}]` : "";
++}
++//#endregion
++export { canonicalizeRdfc };
 diff --git a/build/utils/version.d.mts b/build/utils/version.d.mts
 index 2f72ef11473a4665ac12bd769e957eba5c9afed0..c1c682e5fb88f9f9f346c0da8372d7e316fad81b 100644
 --- a/build/utils/version.d.mts

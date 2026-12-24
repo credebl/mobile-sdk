@@ -17,6 +17,8 @@ import {
   type SdJwtVcSignOptions,
   W3cCredentialRecord,
   W3cCredentialRepository,
+  W3cV2CredentialRecord,
+  W3cV2CredentialRepository,
   X509Module,
   type X509ModuleConfigOptions,
 } from '@credo-ts/core'
@@ -32,7 +34,7 @@ import {
   preAuthorizedCodeGrantIdentifier,
 } from '@credo-ts/openid4vc'
 import { DeviceRequest, type DocRequest, type IssuerSigned, type IssuerSignedItem } from '@owf/mdoc'
-import type { PropsWithChildren } from 'react'
+import type { PropsWithChildren, ReactElement } from 'react'
 import { Platform } from 'react-native'
 import { getScopesForCredentialConfigurationIds } from './authorization'
 import {
@@ -97,7 +99,7 @@ export type OpenId4VcConfiguration = {
   notificationTimeoutMs?: number
 } & X509ModuleConfigOptions
 
-type OpenIdCredentialRecord = W3cCredentialRecord | SdJwtVcRecord | MdocRecord
+type OpenIdCredentialRecord = W3cCredentialRecord | W3cV2CredentialRecord | SdJwtVcRecord | MdocRecord
 
 /**
  * A credential to notify the issuer about: one of the `credentials` returned by
@@ -171,7 +173,7 @@ export class OpenID4VCSDK implements MobileSDKModule {
     return getOpenid4VcModules(this.configuration)
   }
 
-  public static OpenIDProvider({ agent, children }: PropsWithChildren<{ agent: Agent }>) {
+  public static OpenIDProvider({ agent, children }: PropsWithChildren<{ agent: Agent }>): ReactElement {
     return (
       <SdJwtVcRecordProvider agent={agent}>
         <MdocRecordProvider agent={agent}>{children}</MdocRecordProvider>
@@ -506,6 +508,8 @@ export class OpenID4VCSDK implements MobileSDKModule {
     const agent = this.assertAndGetAgent()
     if (cred instanceof W3cCredentialRecord) {
       await agent.dependencyManager.resolve(W3cCredentialRepository).save(agent.context, cred)
+    } else if (cred instanceof W3cV2CredentialRecord) {
+      await agent.dependencyManager.resolve(W3cV2CredentialRepository).save(agent.context, cred)
     } else if (cred instanceof SdJwtVcRecord) {
       await agent.dependencyManager.resolve(SdJwtVcRepository).save(agent.context, cred)
     } else if (cred instanceof MdocRecord) {

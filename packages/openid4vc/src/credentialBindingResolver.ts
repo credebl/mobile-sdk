@@ -1,5 +1,6 @@
 import {
   type AgentContext,
+  ClaimFormat,
   type DidDocument,
   DidJwk,
   DidKey,
@@ -12,6 +13,7 @@ import {
   tryParseDid,
   type VerificationMethod,
   W3cCredentialRecord,
+  W3cV2CredentialRecord,
 } from '@credo-ts/core'
 import {
   type OpenId4VciCredentialBindingOptions,
@@ -62,15 +64,27 @@ export class HolderBindingMismatchError extends Error {
 export function assertW3cCredentialsBoundToHolderDid(records: unknown[], holderDidUrl: string) {
   const holderDid = parseDid(holderDidUrl).did
   for (const record of records) {
-    if (!(record instanceof W3cCredentialRecord)) continue
+    const subjectIds = getW3cSubjectIds(record)
+    if (!subjectIds) continue
 
-    const subjectIds = record.firstCredential.credentialSubjectIds
     if (!subjectIds.some((subjectId) => tryParseDid(subjectId)?.did === holderDid)) {
       throw new HolderBindingMismatchError(
         `The issuer returned a credential whose subject (${subjectIds.join(', ') || 'none'}) is not the holder DID '${holderDid}'`
       )
     }
   }
+}
+
+/** Returns undefined for records that are not bound to their holder through the credential subject. */
+function getW3cSubjectIds(record: unknown): string[] | undefined {
+  if (record instanceof W3cCredentialRecord) return record.firstCredential.credentialSubjectIds
+  if (record instanceof W3cV2CredentialRecord) {
+    const credential = record.firstCredential
+    // A VCDM 2.0 SD-JWT can be bound through its cnf claim instead
+    if (credential.claimFormat === ClaimFormat.SdJwtW3cVc) return undefined
+    return credential.resolvedCredential.credentialSubjectIds
+  }
+  return undefined
 }
 
 export function getCredentialBindingResolver({
@@ -321,7 +335,12 @@ async function createNewKeyBinding(
   if (!algs?.length) {
     throw new Error('No supported JWT signature algorithms provided by issuer')
   }
-  const signatureAlgorithm = algs[0]
+  // Presentations of a VCDM 2.0 ldp_vc are signed with eddsa-jcs-2022, which needs an Ed25519 key. Whether the
+  // issuer will return a VCDM 2.0 credential is not known yet, and Ed25519 also works for VCDM 1.1.
+  const signatureAlgorithm =
+    credentialFormat === OpenId4VciCredentialFormatProfile.LdpVc && algs.includes(Kms.KnownJwaSignatureAlgorithms.EdDSA)
+      ? Kms.KnownJwaSignatureAlgorithms.EdDSA
+      : algs[0]
   const keys = await Promise.all(
     new Array(batchSize).fill(0).map(() =>
       kms

@@ -4,7 +4,7 @@ import type { PropsWithChildren } from 'react'
 import { createContext, useContext, useEffect, useState } from 'react'
 import { recordsAddedByType, recordsRemovedByType, recordsUpdatedByType } from './recordUtils'
 
-export { SdJwtVc, SdJwtVcRecord } from '@credo-ts/core'
+export { type SdJwtVc, SdJwtVcRecord } from '@credo-ts/core'
 
 type SdJwtVcRecordState = {
   sdJwtVcRecords: Array<SdJwtVcRecord>

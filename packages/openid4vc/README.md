@@ -7,8 +7,9 @@ Digital Credentials API, and display SD-JWT VC, mdoc and W3C credentials.
 npm install @credebl/ssi-mobile-core @credebl/ssi-mobile-openid4vc
 ```
 
-This package requires React Native >= 0.76 and the core SDK setup in the [root README](../../README.md). It is built
-against Credo 0.7.4, so make sure your app resolves a single matching Credo version. Expo Go is not supported.
+This package requires React Native >= 0.76 and < 0.87 ([details](../../README.md#compatibility)) and
+the core SDK setup in the [root README](../../README.md). It is built against Credo 0.7.4, so make sure your app resolves
+a single matching Credo version. Expo Go is not supported.
 
 Register the module when you initialize the core SDK:
 
@@ -21,6 +22,31 @@ const openid4vc = new OpenID4VCSDK({
 })
 // MobileSDK.initializeSDK({ ..., modules: { openid4vc } })
 ```
+
+## VCDM 2.0 credentials with Data Integrity proofs
+
+The wallet can receive, store, list, present and delete `ldp_vc` credentials of the W3C data model 2.0 that are secured
+with an `eddsa-jcs-2022` or `eddsa-rdfc-2022` proof. They are stored as `W3cV2CredentialRecord`, and have the claim
+format `di_vc`. Use the same methods as for other credentials.
+
+- **Credo patches.** Support comes from the patches to `@credo-ts/core` and `@credo-ts/openid4vc` 0.7.4 in
+  [`patches/`](../../patches). Patches are not part of the published packages, so apply them in your app with the patch
+  support of your package manager, or with `patch-package`.
+- **`rdf-canonize` 5.** The patched `@credo-ts/core` imports it. With npm or yarn, add `rdf-canonize@^5.0.0` to the
+  dependencies of your app. With pnpm, add it to `@credo-ts/core` with `packageExtensions`, as in
+  [`pnpm-workspace.yaml`](../../pnpm-workspace.yaml). `@digitalcredentials/jsonld` must keep its own version 3: do not
+  force a single version with an override or resolution.
+- **No `crypto.subtle` polyfill.** `rdf-canonize` uses `crypto.subtle` by default, which React Native does not have. The
+  patch gives it the SHA-256 of Credo instead.
+- **Holder key.** Presentations are signed with `eddsa-jcs-2022`, also for `eddsa-rdfc-2022` credentials, which needs an
+  Ed25519 key. For `ldp_vc` the wallet creates one when the issuer accepts `EdDSA` proofs. If you pass `holderDidUrl`, use
+  a DID with an Ed25519 key.
+- **`did:web` issuers.** Add the `did:web` resolver when you initialize the SDK, see
+  [`sdk.resolveDid`](../core/README.md#sdkresolvedid-did-).
+- **Presentation.** Supported with DCQL (`format: 'ldp_vc'`), not with DIF Presentation Exchange. The whole credential is
+  disclosed.
+- **Contexts.** Credo bundles the common W3C contexts. Other contexts are downloaded, to verify an `eddsa-rdfc-2022`
+  proof and to match credentials with a DCQL query.
 
 ## Requesting only the credentials you want
 
