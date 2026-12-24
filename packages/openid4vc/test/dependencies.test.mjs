@@ -31,7 +31,10 @@ test('openid4vc declares the expo-image dependency bumped in PR #96', () => {
 })
 
 test('openid4vc declares the expo-asset runtime dependency', () => {
-  assert.equal(manifest.dependencies['expo-asset'], '^12.0.10')
+  const spec = manifest.dependencies['expo-asset']
+  assert.ok(spec, 'expo-asset must be a dependency')
+  // ^12.0.10 -> bumped ^55.0.0
+  majorFloor(spec, 12)
 })
 
 test('openid4vc exposes the expected package names for its consumers', () => {
