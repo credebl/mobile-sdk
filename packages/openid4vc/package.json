@@ -46,10 +46,10 @@
     "@credo-ts/node": "catalog:",
     "@openwallet-foundation/askar-nodejs": "catalog:",
     "@types/react": "catalog:",
-    "react-native": "^0.88.1",
+    "react-native": "^0.83.10",
     "typescript": "catalog:"
   },
   "peerDependencies": {
-    "react-native": ">=0.76"
+    "react-native": ">=0.76 <0.87"
   }
 }

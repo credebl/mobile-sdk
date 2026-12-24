@@ -9,9 +9,9 @@ See the [root README](../../README.md) for prerequisites and project-level setup
 ## Installation
 
 ```bash
-npm install @credebl/ssi-mobile-core @openwallet-foundation/askar-react-native
+npm install @credebl/ssi-mobile-core @openwallet-foundation/askar-react-native@0.6.1
 # or
-yarn add @credebl/ssi-mobile-core @openwallet-foundation/askar-react-native
+yarn add @credebl/ssi-mobile-core @openwallet-foundation/askar-react-native@0.6.1
 ```
 
 **iOS:**

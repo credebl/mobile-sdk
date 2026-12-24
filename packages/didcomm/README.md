@@ -4,16 +4,17 @@ DIDComm protocol support for the CREDEBL Mobile SDK — establish connections be
 
 > **What is DIDComm?** A secure, peer-to-peer messaging protocol for SSI wallets. Your wallet connects directly to an issuer or verifier (via a QR code or deep link), and they exchange signed messages — no central server involved.
 
-See the [root README](../../README.md) for prerequisites and installation.
+See the [root README](../../README.md) for prerequisites and installation. This package requires React Native >= 0.76
+and < 0.84 ([details](../../README.md#compatibility)).
 
 ---
 
 ## Installation
 
 ```bash
-npm install @credebl/ssi-mobile-didcomm @hyperledger/anoncreds-react-native @hyperledger/indy-vdr-react-native
+npm install @credebl/ssi-mobile-didcomm @hyperledger/anoncreds-react-native@0.4.1 @hyperledger/indy-vdr-react-native@0.3.0
 # or
-yarn add @credebl/ssi-mobile-didcomm @hyperledger/anoncreds-react-native @hyperledger/indy-vdr-react-native
+yarn add @credebl/ssi-mobile-didcomm @hyperledger/anoncreds-react-native@0.4.1 @hyperledger/indy-vdr-react-native@0.3.0
 ```
 
 **iOS:**
