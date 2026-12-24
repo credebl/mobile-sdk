@@ -2,8 +2,10 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { ClaimFormat } from '@credo-ts/core'
-import { getSelectedCredentialsForRequest } from '../build/display/proof.mjs'
+import { getDisclosedAttributeNamesForDisplay } from '../build/display/display.mjs'
+import { getDisclosedAttributePathArrays, getSelectedCredentialsForRequest } from '../build/display/proof.mjs'
 import { extractCredentialPlaceholderFromQueryCredential } from '../build/resolverProof.mjs'
+import { getAttributesAndMetadataForSdJwtPayload } from '../build/utils/sdjwt.mjs'
 
 test('extractCredentialPlaceholderFromQueryCredential keeps jwt_vc_json as JwtVc', () => {
   const placeholder = extractCredentialPlaceholderFromQueryCredential({
@@ -78,4 +80,39 @@ test('getSelectedCredentialsForRequest uses the W3C record claim format', () => 
   assert.equal(selected.ldp_query[0].credentialRecord, ldpVcRecord)
   assert.equal(selected.jwt_query[0].claimFormat, ClaimFormat.JwtVc)
   assert.equal(selected.jwt_query[0].credentialRecord, jwtVcRecord)
+})
+
+test('disclosed attributes are listed whatever their value is', () => {
+  const { attributes } = getAttributesAndMetadataForSdJwtPayload({
+    iss: 'https://issuer.example.com',
+    vct: 'https://example.com/identity',
+    name: 'Asha Rao',
+    is_over_65: false,
+    children: 0,
+    middle_name: '',
+    title: null,
+    nationalities: [],
+    address: { country: 'IN', is_verified: false },
+  })
+  const paths = getDisclosedAttributePathArrays(attributes, 2)
+
+  assert.deepEqual(paths, [
+    ['name'],
+    ['is_over_65'],
+    ['children'],
+    ['middle_name'],
+    ['title'],
+    ['nationalities'],
+    ['address', 'country'],
+    ['address', 'is_verified'],
+  ])
+  assert.equal(
+    getDisclosedAttributeNamesForDisplay({ credential: { claimFormat: ClaimFormat.SdJwtDc }, disclosed: { paths } })
+      .length,
+    7
+  )
+})
+
+test('attributes without a value are not listed as disclosed', () => {
+  assert.deepEqual(getDisclosedAttributePathArrays({ name: 'Asha Rao', id: undefined }, 2), [['name']])
 })
