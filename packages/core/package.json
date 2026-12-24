@@ -36,12 +36,12 @@
   },
   "peerDependencies": {
     "@openwallet-foundation/askar-react-native": "catalog:",
-    "react-native": ">=0.76"
+    "react-native": ">=0.76 <0.87"
   },
   "devDependencies": {
     "@openwallet-foundation/askar-shared": "catalog:",
     "@types/react": "catalog:",
-    "react-native": "^0.88.1",
+    "react-native": "^0.83.10",
     "typescript": "catalog:"
   }
 }
