@@ -1,3 +1,5 @@
+import './polyfills'
+
 import { AskarModule, type AskarModuleConfigStoreOptions } from '@credo-ts/askar'
 import {
   Agent,
