@@ -3,7 +3,7 @@
   "exports": {
     "import": "./src/index.ts"
   },
-  "version": "2.3.3",
+  "version": "2.3.4",
   "files": [
     "build"
   ],
