@@ -1,5 +1,17 @@
 # @credebl/ssi-mobile-didcomm
 
+## 2.3.4
+
+### Patch Changes
+
+- b5a78a0: Add `dcApiFallbackIcon` to the `OpenID4VCSDK` configuration: the icon in the credential chooser of Android for credentials without a background image and issuer logo, or whose images cannot be loaded. It is a bundled image (`require('./icon.png')`), a URL or a data URL.
+  
+  When the background image of a credential cannot be loaded, the logo of the issuer is used. The credential had no icon before.
+- 5fb91f2: Fix release builds on Hermes versions without `String.prototype.isWellFormed`, such as the one of React Native 0.81, with `@scure/base` 2.2.0 or later. Receiving a credential failed with `Could not decode data from utf8 string`. Debug builds were not affected.
+- Updated dependencies [b5a78a0]
+- Updated dependencies [5fb91f2]
+  - @credebl/ssi-mobile-core@2.3.4
+
 ## 2.3.3
 
 ### Patch Changes
