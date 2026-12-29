@@ -45,7 +45,12 @@ export async function createTestIssuer() {
   const did = didState.did
   const verificationMethod = `${did}#${did.slice('did:key:'.length)}`
 
-  const signCredential = async ({ subjectId, cryptosuite, contexts = [PERSON_CONTEXT] }) => {
+  const signCredential = async ({
+    subjectId,
+    cryptosuite,
+    contexts = [PERSON_CONTEXT],
+    claims = { fullName: 'Asha Rao', country: 'India' },
+  }) => {
     const credential = await agent.w3cV2Credentials.signCredential({
       format: 'di_vc',
       cryptosuite,
@@ -56,14 +61,19 @@ export async function createTestIssuer() {
         issuer: did,
         validFrom: '2026-01-01T00:00:00Z',
         validUntil: '2036-01-01T00:00:00Z',
-        credentialSubject: { id: subjectId, fullName: 'Asha Rao', country: 'India' },
+        credentialSubject: { id: subjectId, ...claims },
       }),
     })
     return credential.securedCredential
   }
 
-  // Set per test: how to sign, and optionally how to change the signed credential
-  const issuance = { cryptosuite: undefined, transform: (credential) => credential }
+  // Set per test: what and how to sign, and optionally how to change the signed credential
+  const issuance = {
+    cryptosuite: undefined,
+    contexts: undefined,
+    claims: undefined,
+    transform: (credential) => credential,
+  }
   const presentation = { vpToken: undefined }
 
   let baseUrl
@@ -110,7 +120,8 @@ export async function createTestIssuer() {
         const { proof, proofs } = JSON.parse(body)
         const proofJwt = proofs?.jwt[0] ?? proof.jwt
         const holderDid = decodeSegment(proofJwt.split('.')[0]).kid.split('#')[0]
-        const credential = await signCredential({ subjectId: holderDid, cryptosuite: issuance.cryptosuite })
+        const { cryptosuite, contexts, claims } = issuance
+        const credential = await signCredential({ subjectId: holderDid, cryptosuite, contexts, claims })
         return json({ credentials: [{ credential: issuance.transform(credential) }] })
       }
       if (pathname === '/response') {

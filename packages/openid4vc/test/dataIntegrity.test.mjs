@@ -10,7 +10,7 @@ const { getCredentialForDisplay } = await import('../build/display/display.mjs')
 const { assertW3cCredentialsBoundToHolderDid, HolderBindingMismatchError } = await import(
   '../build/credentialBindingResolver.mjs'
 )
-const { createTestIssuer, PERSON_CONTEXT } = await import('./support/testIssuer.mjs')
+const { createTestIssuer, PERSON_CONTEXT, VOCAB } = await import('./support/testIssuer.mjs')
 
 const CRYPTOSUITES = ['eddsa-jcs-2022', 'eddsa-rdfc-2022']
 
@@ -38,8 +38,8 @@ after(async () => {
   rmSync(dataPath, { recursive: true, force: true })
 })
 
-async function receiveCredential(cryptosuite, transform = (credential) => credential) {
-  Object.assign(issuer.issuance, { cryptosuite, transform })
+async function receiveCredential(cryptosuite, transform = (credential) => credential, { contexts, claims } = {}) {
+  Object.assign(issuer.issuance, { cryptosuite, transform, contexts, claims })
   const { resolvedCredentialOffer } = await openId.resolveOpenId4VciOffer({ offer: { uri: issuer.createOffer() } })
   const accessToken = await openId.acquirePreAuthorizedAccessToken({ resolvedCredentialOffer })
   const { credentials } = await openId.receiveCredentialFromOpenId4VciOffer({ resolvedCredentialOffer, accessToken })
@@ -116,6 +116,63 @@ for (const cryptosuite of CRYPTOSUITES) {
     assert.deepEqual(await listIds(), [])
   })
 }
+
+// The keys of an index map (`@container: @index`) are not converted to RDF, so an eddsa-rdfc-2022 proof does not cover them
+const MEMBER_CONTEXT = {
+  '@version': 1.1,
+  fullName: `${VOCAB}fullName`,
+  role: `${VOCAB}role`,
+  PersonCredential: `${VOCAB}PersonCredential`,
+  member: { '@id': `${VOCAB}member`, '@container': '@index' },
+}
+// With a property-based index the keys are values of that property, which are converted to RDF
+const ROLE_CONTEXT = { ...MEMBER_CONTEXT, member: { ...MEMBER_CONTEXT.member, '@index': `${VOCAB}role` } }
+const MEMBER = { id: 'https://example.com/members/1', fullName: 'Asha Rao' }
+
+const changeSubject = (change) => (credential) => ({
+  ...credential,
+  credentialSubject: { ...credential.credentialSubject, ...change },
+})
+
+for (const [name, change] of [
+  ['an array changed to an index map', { member: { admin: MEMBER } }],
+  ['an added @index', { member: [{ ...MEMBER, '@index': 'admin' }] }],
+]) {
+  for (const cryptosuite of CRYPTOSUITES) {
+    test(`${cryptosuite}: rejects a credential with ${name}`, async () => {
+      const issuance = { contexts: [MEMBER_CONTEXT], claims: { member: [MEMBER] } }
+      // Only the change makes it invalid
+      await receiveCredential(cryptosuite, undefined, issuance)
+      await assert.rejects(
+        receiveCredential(cryptosuite, changeSubject(change), issuance),
+        /Failed to validate credential/
+      )
+    })
+  }
+}
+
+test('eddsa-rdfc-2022: refuses to sign an index map', async () => {
+  await assert.rejects(
+    issuer.signCredential({
+      subjectId: issuer.did,
+      cryptosuite: 'eddsa-rdfc-2022',
+      contexts: [MEMBER_CONTEXT],
+      claims: { member: { admin: MEMBER } },
+    }),
+    /@index 'admin' is not converted to RDF/
+  )
+})
+
+test('eddsa-rdfc-2022: accepts a property-based index, and rejects a changed key', async () => {
+  const issuance = { contexts: [ROLE_CONTEXT], claims: { member: { admin: MEMBER } } }
+  const record = await receiveCredential('eddsa-rdfc-2022', undefined, issuance)
+  assert.deepEqual(record.firstCredential.securedCredential.credentialSubject.member, { admin: MEMBER })
+
+  await assert.rejects(
+    receiveCredential('eddsa-rdfc-2022', changeSubject({ member: { guest: MEMBER } }), issuance),
+    /Failed to validate credential/
+  )
+})
 
 test('MobileSDK.storeOpenIdCredential stores a VCDM 2.0 record', async () => {
   const record = await receiveCredential('eddsa-rdfc-2022')
