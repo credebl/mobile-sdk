@@ -44,6 +44,10 @@ format `di_vc`. Use the same methods as for other credentials.
 - **Credo patches.** Support comes from the patches to `@credo-ts/core` and `@credo-ts/openid4vc` 0.7.5 in
   [`patches/`](../../patches). Patches are not part of the published packages, so apply them in your app with the patch
   support of your package manager, or with `patch-package`.
+- **Update your copy with 2.3.5.** The `@credo-ts/core` patch of earlier versions accepts an `eddsa-rdfc-2022` credential
+  whose JSON-LD `@index` values, such as the keys of an index map, were changed after signing. Updating the SDK packages
+  does not change the patch in your app: copy `@credo-ts__core@0.7.5.patch` again. Credentials with `@index` values are
+  now rejected, also when they were not changed. A property-based index is accepted.
 - **`rdf-canonize` 5.** The patched `@credo-ts/core` imports it. With npm or yarn, add `rdf-canonize@^5.0.0` to the
   dependencies of your app. With pnpm, add it to `@credo-ts/core` with `packageExtensions`, as in
   [`pnpm-workspace.yaml`](../../pnpm-workspace.yaml). `@digitalcredentials/jsonld` must keep its own version 3: do not

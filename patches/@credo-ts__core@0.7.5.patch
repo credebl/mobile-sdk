@@ -436,10 +436,10 @@ index 0000000000000000000000000000000000000000..9356d872a45fdc979842bb13f4f61a7c
 +export { EddsaRdfc2022Cryptosuite };
 diff --git a/build/modules/w3c-di/proof-processing/rdfc.mjs b/build/modules/w3c-di/proof-processing/rdfc.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..e132679a17142fc956aec4e2f7246e0e9b5dd96a
+index 0000000000000000000000000000000000000000..f846e69e4abcd4f53bd84babe733d2e77ace1edc
 --- /dev/null
 +++ b/build/modules/w3c-di/proof-processing/rdfc.mjs
-@@ -0,0 +1,82 @@
+@@ -0,0 +1,104 @@
 +import { Hasher } from "../../../crypto/hashes/Hasher.mjs";
 +import { TypedArrayEncoder } from "../../../utils/TypedArrayEncoder.mjs";
 +import { W3cDataIntegrityProcessingError } from "../W3cDataIntegrityError.mjs";
@@ -474,18 +474,26 @@ index 0000000000000000000000000000000000000000..e132679a17142fc956aec4e2f7246e0e
 +*
 +* Processing fails, with an error of type `errorCode`, when:
 +* - the JSON-LD processor would drop data, such as an undefined term or a relative IRI (safe mode), as VC Data
-+*   Integrity v1.0 section 6.4 (Data Loss) requires;
++*   Integrity v1.0 section 2.4.3 (Securing Data Losslessly) requires;
++* - the document has an `@index` value, which has no RDF equivalent. Safe mode does not report it, and the proof would
++*   not cover it. A property-based index (a term definition with its own `@index`) is part of the RDF, and is accepted;
 +* - the dataset is poisoned, which RDFC-1.0 detects by bounding the work done to label blank nodes;
 +* - a context cannot be loaded.
 +*/
 +async function canonicalizeRdfc(agentContext, document, errorCode) {
 +	const documentLoader = (agentContext.dependencyManager.isRegistered(JsonLdModuleConfig, true) ? agentContext.dependencyManager.resolve(JsonLdModuleConfig) : new JsonLdModuleConfig()).documentLoader(agentContext);
 +	try {
-+		const nQuads = await jsonld_default.toRDF(document, {
-+			format: "application/n-quads",
++		const options = {
 +			documentLoader,
 +			safe: true,
 +			base: null
++		};
++		const expandedDocument = await jsonld_default.expand(document, options);
++		assertNoIndex(expandedDocument);
++		const nQuads = await jsonld_default.toRDF(expandedDocument, {
++			...options,
++			skipExpansion: true,
++			format: "application/n-quads"
 +		});
 +		if (typeof nQuads !== "string") throw new Error("Conversion to RDF did not produce N-Quads");
 +		const canonicalDocument = await rdfCanonize.canonize(nQuads, {
@@ -502,6 +510,22 @@ index 0000000000000000000000000000000000000000..e132679a17142fc956aec4e2f7246e0e
 +	}
 +}
 +const MAX_DETAIL_VALUE_LENGTH = 100;
++const truncate = (value) => value.length > MAX_DETAIL_VALUE_LENGTH ? `${value.slice(0, MAX_DETAIL_VALUE_LENGTH)}…` : value;
++/**
++* Throws when an expanded JSON-LD document has an `@index`, also when it was written as an alias or as the key of an
++* index map. It is not converted to RDF, so it could be changed without invalidating the proof.
++*/
++function assertNoIndex(expanded) {
++	if (Array.isArray(expanded)) {
++		for (const item of expanded) assertNoIndex(item);
++		return;
++	}
++	if (typeof expanded !== "object" || expanded === null) return;
++	for (const [key, value] of Object.entries(expanded)) {
++		if (key === "@index") throw new Error(`@index '${truncate(String(value))}' is not converted to RDF, so the proof would not cover it`);
++		if (key !== "@value") assertNoIndex(value);
++	}
++}
 +function describeCanonicalizationError(error) {
 +	if (!(error instanceof Error)) return String(error);
 +	const event = error.details?.event;
@@ -515,9 +539,7 @@ index 0000000000000000000000000000000000000000..e132679a17142fc956aec4e2f7246e0e
 +*/
 +function describeEventDetails(details) {
 +	if (!details) return "";
-+	const values = Object.entries(details).filter((entry) => typeof entry[1] === "string").map(([key, value]) => {
-+		return `${key} '${value.length > MAX_DETAIL_VALUE_LENGTH ? `${value.slice(0, MAX_DETAIL_VALUE_LENGTH)}…` : value}'`;
-+	});
++	const values = Object.entries(details).filter((entry) => typeof entry[1] === "string").map(([key, value]) => `${key} '${truncate(value)}'`);
 +	return values.length > 0 ? ` [${values.join(", ")}]` : "";
 +}
 +//#endregion
@@ -532,4 +554,3 @@ index 2f72ef11473a4665ac12bd769e957eba5c9afed0..c1c682e5fb88f9f9f346c0da8372d7e3
 +export type VersionString = string;
  //#endregion
  //# sourceMappingURL=version.d.mts.map
-\ No newline at end of file
